@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "@ledgerline/tokens/tokens.css";
+
+/* Shared UI ships as source, so Tailwind has to scan it too. */
+@source "../../../packages/ui/src";
