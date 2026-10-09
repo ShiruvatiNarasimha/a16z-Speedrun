@@ -4,13 +4,29 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 import { RevealObserver } from "@/components/motion/reveal-observer";
 import { landing } from "@/content/landing";
 import { headScript } from "@/lib/head-script";
+import { siteUrl } from "@/lib/site";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
+const { meta, common } = landing;
+
 export const metadata: Metadata = {
-  title: landing.meta.title,
-  description: landing.meta.description,
-  alternates: { types: { "text/markdown": "/index.md" } },
+  metadataBase: siteUrl,
+  title: meta.title,
+  description: meta.description,
+  alternates: {
+    canonical: "/",
+    // Agents can ask for the page as Markdown.
+    types: { "text/markdown": "/index.md" },
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: common.brand,
+    title: meta.title,
+    description: meta.description,
+  },
+  twitter: { card: "summary_large_image", title: meta.title, description: meta.description },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -25,7 +41,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="#main"
           className="sr-only z-50 rounded-control bg-signal px-4 py-2 font-medium text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
-          {landing.common.skipToContent}
+          {common.skipToContent}
         </a>
         <MotionProvider>{children}</MotionProvider>
         <RevealObserver />

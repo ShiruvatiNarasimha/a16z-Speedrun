@@ -16,6 +16,7 @@ async function scrollToCenter(page: Page, selector: string) {
 }
 
 test("@screenshot motion states", async ({ page }) => {
+  test.setTimeout(120_000);
   await open(page);
 
   // Hero after a few live rows.

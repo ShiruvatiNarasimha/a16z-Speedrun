@@ -1,5 +1,11 @@
+import { JsonLd } from "@/components/json-ld";
 import { LandingPage } from "@/components/landing-page";
 
 export default function Home() {
-  return <LandingPage initialView="human" />;
+  return (
+    <>
+      <JsonLd />
+      <LandingPage initialView="human" />
+    </>
+  );
 }

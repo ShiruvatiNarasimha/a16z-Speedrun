@@ -459,7 +459,7 @@ export const landing = {
     title: "Find out if agents pick you.",
     sub: "We run real coding agents on 50 tasks in your category, in five popular stacks, and show you who they choose and why.",
     label: "Sample report · fictional vendors and numbers",
-    tabsLabel: "Category",
+    tabsLabel: "Report category",
     metricTitle: "Share of agent picks",
     youSuffix: "(you)",
     skippedTitle: "Why agents skipped you",
@@ -765,6 +765,14 @@ app.add_middleware(LedgerlineMiddleware, key=os.environ["LEDGERLINE_KEY"])`,
     pending: "Sending",
     legal: { before: "By requesting a report you agree to our ", link: "privacy policy", href: P.PRIVACY_URL, after: "." },
     success: { title: "Report queued.", body: `We'll email you within ${P.REPORT_SLA}.` },
+    errors: {
+      summary: "Check the highlighted fields.",
+      email: "Enter a work email, like you@company.com.",
+      url: "Enter your product or docs URL, starting with https://.",
+      category: "Choose a category.",
+      rateLimited: "Too many requests from your network. Try again in a few minutes.",
+      server: "We couldn't queue your report. Try again, or email us.",
+    },
   },
 
   footer: {
