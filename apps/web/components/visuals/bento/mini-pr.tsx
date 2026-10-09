@@ -12,7 +12,7 @@ export function MiniPR() {
           {pr.title} <span className="font-mono font-normal text-fg-muted">{pr.number}</span>
         </p>
       </div>
-      <div className="flex items-center justify-between font-mono text-xs">
+      <div className="flex items-center justify-between font-mono text-xs [animation-delay:150ms] motion-safe:group-hover/bento:animate-[bento-rise_500ms_var(--ease-out)_both]">
         <span className="flex items-center gap-2 text-fg">
           {/* The palette has no green, so the check is ink on a signal-tinted disc. */}
           <span className="grid size-5 place-items-center rounded-full bg-signal/15">

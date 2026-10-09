@@ -3,6 +3,7 @@ import { Container } from "@ledgerline/ui/container";
 import { Section } from "@ledgerline/ui/section";
 import { ChevronDown } from "lucide-react";
 import { landing } from "@/content/landing";
+import { reveal } from "@/lib/motion";
 import { SectionHeading, headingId } from "../section-heading";
 import { SmartLink } from "../smart-link";
 
@@ -24,7 +25,8 @@ export function GetReport() {
           intro={getReport.sub}
           className="lg:col-span-5"
         />
-        <form className="flex flex-col gap-6 rounded-panel border border-hairline bg-raised p-6 sm:p-8 lg:col-span-6 lg:col-start-7">
+        <div {...reveal(1)} className="lg:col-span-6 lg:col-start-7">
+        <form className="flex flex-col gap-6 rounded-panel border border-hairline bg-raised p-6 sm:p-8">
           <div className="flex flex-col gap-2">
             <label htmlFor="report-email" className={LABEL}>
               {fields.email.label}
@@ -91,6 +93,7 @@ export function GetReport() {
             {getReport.legal.after}
           </p>
         </form>
+        </div>
       </Container>
     </Section>
   );

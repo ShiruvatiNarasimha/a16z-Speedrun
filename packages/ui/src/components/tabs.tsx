@@ -39,7 +39,8 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
         "transition-colors duration-(--dur-micro) ease-out hover:text-fg data-[state=active]:text-fg",
         "disabled:pointer-events-none disabled:opacity-50",
         variant === "underline" && [
-          "relative h-11 font-sans text-[15px] font-medium",
+          // The list scrolls horizontally on small screens, which would clip an outset focus ring.
+          "relative h-11 rounded-[6px] font-sans text-[15px] font-medium focus-visible:-outline-offset-2",
           "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-signal after:opacity-0",
           "after:transition-opacity after:duration-(--dur-base) data-[state=active]:after:opacity-100",
         ],

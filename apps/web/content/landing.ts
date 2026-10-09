@@ -132,7 +132,8 @@ export const landing = {
       visibleRows: 7,
       kpis: [
         { label: "Agent share of signups", value: "58%" },
-        { label: "First working call", value: "43%" },
+        // Ticks to tickValue for a moment whenever a 403 lands in the stream.
+        { label: "First working call", value: "43%", tickValue: "42%" },
         { label: "Top failure", value: "403 on first send" },
       ],
       funnelTitle: "Agent-started accounts, last 30 days",

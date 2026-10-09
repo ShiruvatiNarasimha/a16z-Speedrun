@@ -9,7 +9,7 @@ export function PickShare() {
   return (
     <div className="flex flex-col gap-5">
       {/* 2px surface gaps separate the segments. */}
-      <div aria-hidden className="flex h-6 gap-0.5">
+      <div aria-hidden className="flex h-6 origin-left gap-0.5 motion-safe:group-hover/bento:animate-[bento-grow_800ms_var(--ease-out)_both]">
         {segments.map((segment, i) => (
           <span
             key={segment.name}

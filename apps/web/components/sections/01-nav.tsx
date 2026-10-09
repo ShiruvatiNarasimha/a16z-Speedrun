@@ -6,12 +6,15 @@ import { cn } from "@ledgerline/ui/lib/cn";
 import { SegmentedToggle } from "@ledgerline/ui/segmented-toggle";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@ledgerline/ui/sheet";
 import { Menu } from "lucide-react";
+import { m } from "motion/react";
 import { useEffect, useState } from "react";
 import { landing } from "@/content/landing";
 import { flags } from "@/lib/flags";
+import { transition } from "@/lib/motion";
 
 const { nav, common } = landing;
 const SCROLL_THRESHOLD = 24;
+const SECTION_IDS = nav.links.map((link) => link.href.slice(1));
 
 type View = (typeof nav.agentView.options)[number]["value"];
 
@@ -19,6 +22,27 @@ export function Nav() {
   const [scrolled, setScrolled] = useState(false);
   // Wired to Agent View in Phase 5.
   const [view, setView] = useState<View>("human");
+
+  // The section crossing the middle of the viewport owns the underline.
+  const [activeSection, setActiveSection] = useState<string | null>(null);
+  useEffect(() => {
+    const visible = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
+        }
+        setActiveSection(SECTION_IDS.find((id) => visible.has(id)) ?? null);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    for (const id of SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -52,9 +76,20 @@ export function Nav() {
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className="rounded-[4px] text-[15px] font-medium text-fg-secondary transition-colors duration-(--dur-micro) hover:text-fg"
+                  className={cn(
+                    "relative rounded-[4px] text-[15px] font-medium transition-colors duration-(--dur-micro) hover:text-fg",
+                    activeSection === link.href.slice(1) ? "text-fg" : "text-fg-secondary",
+                  )}
                 >
                   {link.label}
+                  {activeSection === link.href.slice(1) ? (
+                    <m.span
+                      layoutId="nav-active"
+                      aria-hidden
+                      transition={transition.layout}
+                      className="absolute inset-x-0 -bottom-1.5 h-0.5 bg-signal"
+                    />
+                  ) : null}
                 </a>
               </li>
             ))}

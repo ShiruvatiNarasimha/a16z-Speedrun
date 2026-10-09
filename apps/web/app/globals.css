@@ -5,6 +5,43 @@
 /* Shared UI ships as source, so Tailwind has to scan it too. */
 @source "../../../packages/ui/src";
 
+/* Matches once the pre-paint head script has confirmed JavaScript. */
+@custom-variant js (&:where(.js, .js *));
+
+@theme {
+  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+
+  @keyframes pulse-dot {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  /* Bento hover loops: one short play per hover, never more than 1.2s. */
+  @keyframes bento-grow {
+    from {
+      scale: 0 1;
+    }
+  }
+
+  @keyframes bento-rise {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+
+  @keyframes bento-sweep {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    40% {
+      opacity: 1;
+    }
+  }
+}
+
 @layer base {
   html {
     background-color: var(--color-paper);
@@ -33,5 +70,78 @@
 
   ::selection {
     background-color: color-mix(in oklab, var(--color-signal) 28%, transparent);
+  }
+
+  /*
+   * Standard reveal: y 16 → 0, opacity 0 → 1, once, at 15% into the viewport (RevealObserver).
+   * Content is only hidden when scripts are confirmed, and a failsafe shows it after 2.5s
+   * if they never finish loading.
+   */
+  [data-reveal] {
+    transition:
+      opacity var(--reveal-dur, var(--dur-reveal)) var(--ease-out),
+      translate var(--reveal-dur, var(--dur-reveal)) var(--ease-out);
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+
+  .js [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    translate: 0 16px;
+  }
+
+  .js [data-reveal="fade"]:not([data-revealed]) {
+    translate: none;
+  }
+
+  /* Dimmed (not hidden) text fails contrast checks, so it is only dimmed one screen ahead. */
+  .js [data-reveal="center"][data-armed]:not([data-revealed]) {
+    opacity: 0.15;
+    translate: 0 24px;
+  }
+
+  .js:not([data-motion-ready]) [data-reveal]:not([data-revealed]) {
+    animation: reveal-failsafe 0s 2.5s forwards;
+  }
+
+  @keyframes reveal-failsafe {
+    to {
+      opacity: 1;
+      translate: none;
+    }
+  }
+
+  /* Hero entrance: CSS keyframes so it never waits for hydration. The H1 never animates. */
+  [data-hero-reveal] {
+    animation: hero-reveal var(--dur-reveal) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+
+  @keyframes hero-reveal {
+    from {
+      opacity: 0;
+      translate: 0 16px;
+    }
+  }
+
+  @keyframes fade-only {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Reduced motion: no movement. 150ms opacity fades at most. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      transition: opacity 150ms linear;
+    }
+
+    .js [data-reveal]:not([data-revealed]),
+    .js [data-reveal="center"]:not([data-revealed]) {
+      translate: none;
+    }
+
+    [data-hero-reveal] {
+      animation: fade-only 150ms linear both;
+    }
   }
 }

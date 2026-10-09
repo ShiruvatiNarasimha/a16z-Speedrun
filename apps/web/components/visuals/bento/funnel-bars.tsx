@@ -22,13 +22,16 @@ export function FunnelBars() {
         ))}
       </ul>
       <ol className="flex flex-col gap-3">
-        {steps.map((step) => (
+        {steps.map((step, i) => (
           <li key={step.label} className="grid grid-cols-[112px_minmax(0,1fr)_52px] items-center gap-3 sm:grid-cols-[140px_minmax(0,1fr)_56px]">
             <span className="truncate text-sm text-fg-secondary">{step.label}</span>
             <span className="h-5" aria-hidden>
               <span
-                className={cn("block h-full rounded-r-[4px]", step.label === highlight ? "bg-signal" : "bg-data-grey")}
-                style={{ width: `${(step.value / max) * 100}%` }}
+                className={cn(
+                  "block h-full origin-left rounded-r-[4px] motion-safe:group-hover/bento:animate-[bento-grow_700ms_var(--ease-out)_both]",
+                  step.label === highlight ? "bg-signal" : "bg-data-grey",
+                )}
+                style={{ width: `${(step.value / max) * 100}%`, animationDelay: `${i * 60}ms` }}
               />
             </span>
             <span className="text-right font-mono text-[13px] text-fg tabular-nums">{formatInt(step.value)}</span>

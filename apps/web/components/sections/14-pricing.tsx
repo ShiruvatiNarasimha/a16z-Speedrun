@@ -4,6 +4,7 @@ import { Container } from "@ledgerline/ui/container";
 import { cn } from "@ledgerline/ui/lib/cn";
 import { Section } from "@ledgerline/ui/section";
 import { landing } from "@/content/landing";
+import { reveal } from "@/lib/motion";
 import { SectionHeading, headingId } from "../section-heading";
 
 const { pricing } = landing;
@@ -14,11 +15,13 @@ export function Pricing() {
       <Container className="flex flex-col gap-14 lg:gap-20">
         <div className="flex flex-col gap-5">
           <SectionHeading id={headingId(pricing.id)} eyebrow={pricing.eyebrow} title={pricing.title} />
-          <p className="font-mono text-xs text-fg-muted">{pricing.note}</p>
+          <p {...reveal(3)} className="font-mono text-xs text-fg-muted">
+            {pricing.note}
+          </p>
         </div>
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {pricing.tiers.map((tier) => (
-            <li key={tier.name}>
+          {pricing.tiers.map((tier, i) => (
+            <li key={tier.name} {...reveal(i)}>
               <Card
                 interactive
                 className={cn("relative flex h-full flex-col gap-8 overflow-hidden", tier.featured && "border-t-transparent")}

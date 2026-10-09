@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@ledgerline/ui/tabs";
 import { ShieldCheck } from "lucide-react";
 import { landing } from "@/content/landing";
 import { highlight } from "@/lib/highlight";
+import { reveal } from "@/lib/motion";
 import { SectionHeading, headingId } from "../section-heading";
 
 const { install, common } = landing;
@@ -22,19 +23,19 @@ export async function Install() {
           <SectionHeading id={headingId(install.id)} eyebrow={install.eyebrow} title={install.title} />
           <ol className="flex flex-col gap-4">
             {install.steps.map((step, i) => (
-              <li key={step} className="flex items-baseline gap-4">
+              <li key={step} {...reveal(i)} className="flex items-baseline gap-4">
                 <span className="font-mono text-sm text-accent tabular-nums">{i + 1}</span>
                 <span className="type-body-l text-fg">{step}</span>
               </li>
             ))}
           </ol>
-          <p className="flex items-start gap-3 border-t border-hairline pt-6 text-[15px] leading-6 text-fg-secondary">
+          <p {...reveal(3)} className="flex items-start gap-3 border-t border-hairline pt-6 text-[15px] leading-6 text-fg-secondary">
             <ShieldCheck aria-hidden strokeWidth={1.5} className="mt-0.5 size-5 shrink-0 text-fg" />
             {install.note}
           </p>
         </div>
 
-        <div className="min-w-0 lg:col-span-7">
+        <div {...reveal(1)} className="min-w-0 lg:col-span-7">
           <Tabs defaultValue={install.tabs[0]?.id}>
             <TabsList aria-label={install.tabsLabel}>
               {install.tabs.map((tab) => (
@@ -44,7 +45,12 @@ export async function Install() {
               ))}
             </TabsList>
             {install.tabs.map((tab, i) => (
-              <TabsContent key={tab.id} value={tab.id} className="rounded-card">
+              <TabsContent
+                key={tab.id}
+                value={tab.id}
+                // Crossfade in over 200ms inside a fixed-height block, so nothing shifts.
+                className="rounded-card motion-safe:animate-[fade-only_200ms_var(--ease-out)]"
+              >
                 <CodeBlock
                   html={highlighted[i] ?? ""}
                   code={tab.code}

@@ -1,8 +1,12 @@
 import { Button } from "@ledgerline/ui/button";
 import { Container } from "@ledgerline/ui/container";
 import { Eyebrow } from "@ledgerline/ui/eyebrow";
+import dynamic from "next/dynamic";
 import { landing } from "@/content/landing";
-import { AgentStream } from "../visuals/agent-stream";
+import { heroReveal } from "@/lib/motion";
+
+// Code-split, still server-rendered: the static rows paint with the HTML.
+const AgentStream = dynamic(() => import("../visuals/agent-stream").then((mod) => mod.AgentStream));
 
 const { hero } = landing;
 
@@ -21,22 +25,27 @@ export function Hero() {
       />
       <Container className="relative grid items-start gap-x-6 gap-y-14 pt-14 pb-22 lg:grid-cols-12 lg:pt-20 lg:pb-28">
         <div className="flex flex-col lg:col-span-6">
-          <Eyebrow>{hero.eyebrow}</Eyebrow>
+          <Eyebrow {...heroReveal(0)}>{hero.eyebrow}</Eyebrow>
+          {/* The LCP element. It paints instantly and never animates. */}
           <h1 id="hero-title" className="type-display mt-6 text-fg">
             {hero.title}
           </h1>
-          <p className="type-body-l mt-6 max-w-[62ch] text-fg-secondary">{hero.sub}</p>
-          <div className="mt-10 flex flex-wrap gap-3">
-            <Button asChild size="lg">
-              <a href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <a href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
-            </Button>
+          <p {...heroReveal(1)} className="type-body-l mt-6 max-w-[62ch] text-fg-secondary">
+            {hero.sub}
+          </p>
+          <div {...heroReveal(2)} className="mt-10 flex flex-col gap-5">
+            <div className="flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <a href={hero.primaryCta.href}>{hero.primaryCta.label}</a>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <a href={hero.secondaryCta.href}>{hero.secondaryCta.label}</a>
+              </Button>
+            </div>
+            <p className="text-sm text-fg-muted">{hero.microcopy}</p>
           </div>
-          <p className="mt-5 text-sm text-fg-muted">{hero.microcopy}</p>
         </div>
-        <div className="lg:col-span-6">
+        <div {...heroReveal(3)} className="lg:col-span-6">
           <AgentStream />
         </div>
       </Container>

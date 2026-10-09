@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/motion/motion-provider";
+import { RevealObserver } from "@/components/motion/reveal-observer";
 import { landing } from "@/content/landing";
-import { announcementScript } from "@/lib/announcement";
+import { headScript } from "@/lib/head-script";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -12,10 +14,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    // The head script may set data-announcement before hydration.
+    // The head script sets classes and data attributes on <html> before hydration.
     <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: announcementScript }} />
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body>
         <a
@@ -24,7 +26,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         >
           {landing.common.skipToContent}
         </a>
-        {children}
+        <MotionProvider>{children}</MotionProvider>
+        <RevealObserver />
       </body>
     </html>
   );
