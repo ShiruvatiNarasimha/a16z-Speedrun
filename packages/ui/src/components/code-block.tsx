@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { CopyButton } from "./copy-button";
 import { cn } from "../lib/cn";
 
@@ -12,12 +12,14 @@ type CodeBlockProps = {
   copyLabel: string;
   copiedLabel: string;
   className?: string;
+  style?: CSSProperties;
 };
 
-export function CodeBlock({ html, code, label, copyLabel, copiedLabel, className }: CodeBlockProps) {
+export function CodeBlock({ html, code, label, copyLabel, copiedLabel, className, style }: CodeBlockProps) {
   return (
     <div
       data-surface="ink"
+      style={style}
       className={cn("overflow-hidden rounded-card border border-hairline bg-surface text-fg", className)}
     >
       <div className="flex h-11 items-center justify-between gap-4 border-b border-hairline pr-1 pl-4">

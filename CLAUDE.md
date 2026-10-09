@@ -12,6 +12,7 @@ The full spec is `LEDGERLINE_LANDING_BRIEF.md`. Read its section 3 ("Truth rules
 ## Conventions
 
 - **Copy only in `apps/web/content/`.** Components never hard-code words or numbers. `content/landing.ts` feeds the page, Agent View and `/index.md`, so they can't drift apart.
+- **Content strings support two inline marks:** `**bold**` and backtick-wrapped `code`, rendered by `lib/inline.tsx`. Statistics cite `content/sources.ts` through `<SourceRef />`. Unconfirmed values come from `P.*` in `content/placeholders.ts` and render literally. `<SmartLink />` refuses to link to a placeholder URL.
 - **Copy exemption:** the `/dev/*` gallery holds scaffolding text. It's noindex and returns 404 in production.
 - **Tokens only from `packages/tokens`.** Use the Tailwind utilities generated from `tokens.css`, or `tokens.ts` in SVG and OG code. No raw hex values in components.
 - **Use surface-aware colors.** `Section theme="paper|ink|signal"` sets `data-surface`. Inside it, use `bg-surface`, `bg-raised`, `text-fg`, `text-fg-body`, `text-fg-secondary`, `text-fg-muted`, `border-hairline`, `border-hairline-strong` and `text-accent`, so one component works on every surface. Use raw palette names (`bg-signal`, `text-ink`) only when a color must not adapt.
