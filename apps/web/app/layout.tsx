@@ -10,6 +10,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: landing.meta.title,
   description: landing.meta.description,
+  alternates: { types: { "text/markdown": "/index.md" } },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         </a>
         <MotionProvider>{children}</MotionProvider>
         <RevealObserver />
+        <div aria-hidden className="agent-scanline" />
       </body>
     </html>
   );

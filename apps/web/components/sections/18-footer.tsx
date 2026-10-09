@@ -2,6 +2,7 @@ import { BrandMark } from "@ledgerline/ui/brand-mark";
 import { Container } from "@ledgerline/ui/container";
 import { landing } from "@/content/landing";
 import { sources } from "@/content/sources";
+import { TryAgentView } from "../agent-view/agent-view-toggle";
 import { SmartLink } from "../smart-link";
 
 const { footer, common } = landing;
@@ -69,7 +70,10 @@ export function Footer() {
               </SmartLink>
             ))}
           </div>
-          <p className="font-mono text-xs">{footer.agentLine}</p>
+          <TryAgentView
+            text={footer.agentLine}
+            className="rounded-[4px] text-left font-mono text-xs transition-colors duration-(--dur-micro) hover:text-fg"
+          />
         </div>
       </Container>
     </footer>

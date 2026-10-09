@@ -29,6 +29,12 @@ The full spec is `LEDGERLINE_LANDING_BRIEF.md`. Read its section 3 ("Truth rules
 - Agent names are mono text identifiers, never logos.
 - Unconfirmed facts are `[PLACEHOLDER]` strings registered in `content/placeholders.ts`.
 
+## Agent layer
+
+- `content/to-markdown.ts` renders `landing.ts` as Markdown. It is the only source for `/index.md`, `/llms-full.txt` and Agent View. Add new content there too, or the e2e test that checks every H2 appears in the Markdown fails.
+- `proxy.ts` rewrites `/` to `/index.md` when Accept prefers `text/markdown`, rewrites `/?view=agent` to the static `/agent-view` route, and logs known AI agents (`lib/known-agents.ts`) as JSON lines.
+- Agent View swaps the page body via `AgentViewProvider`. Section ids map to `#md-<id>` lines to keep scroll position.
+
 ## Stack notes
 
 - Next.js 16: the request hook is `apps/web/proxy.ts` (the new name for `middleware.ts`). It runs on the Node runtime.

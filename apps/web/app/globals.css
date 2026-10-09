@@ -145,3 +145,47 @@
     }
   }
 }
+
+/* Agent View switch: a 350ms crossfade with one 1px signal scanline sweeping top to bottom. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 350ms;
+  animation-timing-function: var(--ease-out);
+}
+
+.agent-scanline {
+  display: none;
+}
+
+[data-agent-transition] .agent-scanline {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 100;
+  display: block;
+  height: 1px;
+  background: var(--color-signal);
+  pointer-events: none;
+  view-transition-name: agent-scanline;
+}
+
+::view-transition-new(agent-scanline) {
+  animation: agent-scanline 350ms var(--ease-in-out) both;
+}
+
+@keyframes agent-scanline {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 100vh;
+  }
+}
+
+@supports not (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    .agent-view-fallback {
+      animation: fade-only 350ms var(--ease-out);
+    }
+  }
+}

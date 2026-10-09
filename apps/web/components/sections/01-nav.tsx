@@ -3,12 +3,13 @@
 import { BrandMark } from "@ledgerline/ui/brand-mark";
 import { Button } from "@ledgerline/ui/button";
 import { cn } from "@ledgerline/ui/lib/cn";
-import { SegmentedToggle } from "@ledgerline/ui/segmented-toggle";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@ledgerline/ui/sheet";
 import { Menu } from "lucide-react";
 import { m } from "motion/react";
 import { useEffect, useState } from "react";
 import { landing } from "@/content/landing";
+import { useAgentView } from "../agent-view/agent-view-context";
+import { AgentViewToggle } from "../agent-view/agent-view-toggle";
 import { flags } from "@/lib/flags";
 import { transition } from "@/lib/motion";
 
@@ -16,12 +17,9 @@ const { nav, common } = landing;
 const SCROLL_THRESHOLD = 24;
 const SECTION_IDS = nav.links.map((link) => link.href.slice(1));
 
-type View = (typeof nav.agentView.options)[number]["value"];
-
 export function Nav() {
   const [scrolled, setScrolled] = useState(false);
-  // Wired to Agent View in Phase 5.
-  const [view, setView] = useState<View>("human");
+  const { view } = useAgentView();
 
   // The section crossing the middle of the viewport owns the underline.
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -42,7 +40,7 @@ export function Nav() {
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
-  }, []);
+  }, [view]);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > SCROLL_THRESHOLD);
@@ -51,9 +49,7 @@ export function Nav() {
     return () => window.removeEventListener("scroll", update);
   }, []);
 
-  const toggle = (
-    <SegmentedToggle label={nav.agentView.label} value={view} onValueChange={setView} options={nav.agentView.options} />
-  );
+  const toggle = <AgentViewToggle />;
 
   return (
     <header

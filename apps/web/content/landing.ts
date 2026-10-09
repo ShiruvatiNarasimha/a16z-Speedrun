@@ -69,6 +69,48 @@ export const landing = {
     sourcePrefix: "Source",
   },
 
+  agentView: {
+    header:
+      "This is what an AI agent reads on our site. Most product sites look like noise here. Ours is built to be read.",
+    tokensLabel: "tokens",
+    linksLabel: "links",
+    servedAs: "served as text/markdown",
+    request: "GET /index.md",
+    documentLabel: "The page as Markdown, exactly as AI agents receive it",
+    announceAgent: "Agent View on. Showing the Markdown an AI agent reads.",
+    announceHuman: "Human view on.",
+  },
+
+  // /llms.txt (llmstxt.org format). Link targets are relative so they resolve on any host.
+  llms: {
+    pagesTitle: "Pages",
+    pages: [
+      { label: "Home page as Markdown", href: "/index.md", note: "The full landing page, including how it works, pricing and the FAQ." },
+      { label: "Pricing", href: "/#pricing", note: "Start with a free report. Pricing is in beta." },
+      { label: "FAQ", href: "/#faq", note: "Questions, answered." },
+      { label: "Free Agent Report", href: "/#get-report", note: "Request a report for your product." },
+    ],
+    optionalTitle: "Optional",
+    optional: [{ label: "Full text", href: "/llms-full.txt", note: "The same page as one Markdown file." }],
+  },
+
+  // Labels used only in the Markdown rendering of the page.
+  markdown: {
+    illustrative: "Illustrative data",
+    fictional: "Fictional sample",
+    youMarker: "(you)",
+    tableShare: "Share of agent picks",
+    tableVendor: "Vendor",
+    tableStep: "Step",
+    tableAccounts: "Accounts",
+    tableTier: "Tier",
+    tablePrice: "Price",
+    tableFor: "For",
+    tableIncludes: "Includes",
+    fieldsTitle: "The form asks for",
+    categoryPrefix: "Category, one of",
+  },
+
   announcement: {
     id: "announcement",
     text: "New: the free Agent Report for developer tools. See which agents pick you →",

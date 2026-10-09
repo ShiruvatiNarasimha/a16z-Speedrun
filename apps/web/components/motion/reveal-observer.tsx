@@ -40,15 +40,30 @@ export function RevealObserver() {
       { rootMargin: "0px 0px 100% 0px" },
     );
 
-    for (const el of pending) {
+    const watch = (el: Element) => {
       if (el.getAttribute("data-reveal") === "center") {
         arm.observe(el);
         center.observe(el);
       } else {
         standard.observe(el);
       }
-    }
+    };
+    pending.forEach(watch);
+
+    // Content that mounts later (e.g. returning from Agent View) reveals the same way.
+    const mutations = new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          if (node.matches("[data-reveal]:not([data-revealed])")) watch(node);
+          node.querySelectorAll("[data-reveal]:not([data-revealed])").forEach(watch);
+        }
+      }
+    });
+    mutations.observe(document.body, { childList: true, subtree: true });
+
     return () => {
+      mutations.disconnect();
       standard.disconnect();
       center.disconnect();
       arm.disconnect();
