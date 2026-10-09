@@ -1,5 +1,182 @@
-/* Ledgerline design tokens. Filled in during Phase 2. */
+/*
+ * Ledgerline design tokens: the single source for color, type, radius, shadow and motion.
+ * tokens.ts mirrors the raw values for SVG charts, Shiki and OG images. Keep the two in sync.
+ */
+
 @theme {
+  /* Only our palette exists. Tailwind's default colors are removed. */
+  --color-*: initial;
   --color-ink: #0f1a24;
+  --color-ink-2: #1e2a36;
   --color-paper: #f6f4ef;
+  --color-card: #fffdf9;
+  --color-line: #e2ded5;
+  --color-line-strong: #cfc9be;
+  --color-body: #4a5563;
+  --color-muted: #5f6672;
+  --color-data-grey: #b8b3a8;
+  --color-signal: #d9622b;
+  --color-signal-text: #b54e1d;
+  --color-signal-on-ink: #f08a4b;
+  --color-mist: #b9c4cf;
+  --color-line-on-ink: rgb(246 244 239 / 0.12);
+
+  --radius-*: initial;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-panel: 24px;
+
+  --shadow-*: initial;
+  --shadow-soft: 0 1px 0 rgb(15 26 36 / 0.04), 0 12px 40px rgb(15 26 36 / 0.06);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* 1240px of content plus 40px side padding on each side. */
+  --container-page: 82.5rem;
+}
+
+/*
+ * Surface-aware colors. A section sets data-surface="paper" | "ink" | "signal",
+ * and everything inside reads these, so components never branch on theme.
+ */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fg: var(--fg);
+  --color-fg-body: var(--fg-body);
+  --color-fg-secondary: var(--fg-secondary);
+  --color-fg-muted: var(--fg-muted);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-accent: var(--accent-text);
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    /* Motion. Mirrored in tokens.ts for Motion components. */
+    --dur-micro: 150ms;
+    --dur-base: 300ms;
+    --dur-reveal: 600ms;
+    --dur-story: 800ms;
+    --stagger: 60ms;
+
+    /* 0 at a 390px viewport, 1rem at 1280px. Drives the fluid type scale. */
+    --fluid: calc((100vw - 24.375rem) / 55.625);
+  }
+
+  :root,
+  [data-surface="paper"] {
+    --surface: var(--color-paper);
+    --raised: var(--color-card);
+    --fg: var(--color-ink);
+    --fg-body: var(--color-ink-2);
+    --fg-secondary: var(--color-body);
+    --fg-muted: var(--color-muted);
+    --hairline: var(--color-line);
+    --hairline-strong: var(--color-line-strong);
+    --accent-text: var(--color-signal-text);
+  }
+
+  [data-surface="ink"] {
+    --surface: var(--color-ink);
+    --raised: var(--color-ink-2);
+    --fg: var(--color-paper);
+    --fg-body: var(--color-paper);
+    --fg-secondary: var(--color-mist);
+    --fg-muted: var(--color-mist);
+    --hairline: var(--color-line-on-ink);
+    --hairline-strong: rgb(246 244 239 / 0.24);
+    --accent-text: var(--color-signal-on-ink);
+  }
+
+  /* Ink is the only text color that passes on signal (4.8:1). */
+  [data-surface="signal"] {
+    --surface: var(--color-signal);
+    --raised: var(--color-signal);
+    --fg: var(--color-ink);
+    --fg-body: var(--color-ink);
+    --fg-secondary: var(--color-ink);
+    --fg-muted: var(--color-ink);
+    --hairline: rgb(15 26 36 / 0.2);
+    --hairline-strong: rgb(15 26 36 / 0.4);
+    --accent-text: var(--color-ink);
+  }
+}
+
+/*
+ * Type scale. Each role interpolates from its mobile size at 390px to its
+ * desktop size at 1280px, so tablet widths never jump.
+ */
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(3rem, calc(3rem + 2.5 * var(--fluid)), 5.5rem);
+  line-height: clamp(3.25rem, calc(3.25rem + 2.5 * var(--fluid)), 5.75rem);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.25rem, calc(2.25rem + 1.25 * var(--fluid)), 3.5rem);
+  line-height: clamp(2.625rem, calc(2.625rem + 1.25 * var(--fluid)), 3.875rem);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility type-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.375rem, calc(1.375rem + 0.375 * var(--fluid)), 1.75rem);
+  line-height: clamp(1.75rem, calc(1.75rem + 0.375 * var(--fluid)), 2.125rem);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+@utility type-number {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(4rem, calc(4rem + 2 * var(--fluid)), 6rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-body-l {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(1.125rem, calc(1.125rem + 0.125 * var(--fluid)), 1.25rem);
+  line-height: clamp(1.75rem, calc(1.75rem + 0.25 * var(--fluid)), 2rem);
+  text-wrap: pretty;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(1rem, calc(1rem + 0.0625 * var(--fluid)), 1.0625rem);
+  line-height: clamp(1.625rem, calc(1.625rem + 0.125 * var(--fluid)), 1.75rem);
+  text-wrap: pretty;
+}
+
+@utility type-eyebrow {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: clamp(0.75rem, calc(0.75rem + 0.0625 * var(--fluid)), 0.8125rem);
+  line-height: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+@utility type-data {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: clamp(0.8125rem, calc(0.8125rem + 0.0625 * var(--fluid)), 0.875rem);
+  line-height: clamp(1.25rem, calc(1.25rem + 0.125 * var(--fluid)), 1.375rem);
+  font-variant-numeric: tabular-nums;
 }

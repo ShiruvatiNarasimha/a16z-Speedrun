@@ -3,3 +3,5 @@ packages:
   - packages/*
 allowBuilds:
   unrs-resolver: false
+minimumReleaseAgeExclude:
+  - lucide-react@1.54.0

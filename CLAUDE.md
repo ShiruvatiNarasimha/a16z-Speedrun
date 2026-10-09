@@ -7,11 +7,15 @@ The full spec is `LEDGERLINE_LANDING_BRIEF.md`. Read its section 3 ("Truth rules
 - `pnpm dev`: run the web app on http://localhost:3000
 - `pnpm build` · `pnpm lint` · `pnpm typecheck`
 - `pnpm test:e2e`: builds, then runs Playwright against `next start` on port 3210
+- `pnpm --filter @ledgerline/web screenshots`: checkpoint screenshots into `apps/web/screenshots/` (gitignored; run `pnpm build` first)
 
 ## Conventions
 
 - **Copy only in `apps/web/content/`.** Components never hard-code words or numbers. `content/landing.ts` feeds the page, Agent View and `/index.md`, so they can't drift apart.
+- **Copy exemption:** the `/dev/*` gallery holds scaffolding text. It's noindex and returns 404 in production.
 - **Tokens only from `packages/tokens`.** Use the Tailwind utilities generated from `tokens.css`, or `tokens.ts` in SVG and OG code. No raw hex values in components.
+- **Use surface-aware colors.** `Section theme="paper|ink|signal"` sets `data-surface`. Inside it, use `bg-surface`, `bg-raised`, `text-fg`, `text-fg-body`, `text-fg-secondary`, `text-fg-muted`, `border-hairline`, `border-hairline-strong` and `text-accent`, so one component works on every surface. Use raw palette names (`bg-signal`, `text-ink`) only when a color must not adapt.
+- **Use the type scale.** `type-display`, `type-h2`, `type-h3`, `type-number`, `type-body-l`, `type-body`, `type-eyebrow`, `type-data`. They're fluid between 390px and 1280px.
 - **Motion only from `apps/web/lib/motion.ts`.** Durations, easings, springs and variants live there. The standard scroll reveal is CSS plus IntersectionObserver and reads the same timing values. Animate only `transform` and `opacity`, plus SVG attributes inside charts.
 - **No new dependencies without asking.**
 - **Conventional commits** (`feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`).

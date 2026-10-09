@@ -1,5 +1,37 @@
 @import "tailwindcss";
 @import "@ledgerline/tokens/tokens.css";
+@import "@ledgerline/ui/styles.css";
 
 /* Shared UI ships as source, so Tailwind has to scan it too. */
 @source "../../../packages/ui/src";
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--fg-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /* Anchor targets land below the 64px sticky nav with room to breathe. */
+  [id] {
+    scroll-margin-top: 88px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-signal) 28%, transparent);
+  }
+}
