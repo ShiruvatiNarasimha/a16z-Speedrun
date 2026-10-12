@@ -27,8 +27,12 @@ const storyOpacity = (page: Page, text: string) =>
 
 test("hero stream adds rows while visible", async ({ page }) => {
   await open(page);
-  // The stream sits just under the fold at 1440×900 and pauses off screen.
-  await page.locator("#hero ol").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  // The stream sits just under the fold at 1440×900 and pauses off screen. It hydrates on idle,
+  // which swaps in new nodes: a scroll on the stale server node does nothing, so retry until it runs.
+  await expect(async () => {
+    await page.locator("#hero ol").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(page.locator("#hero [data-running]:has(ol)")).toBeAttached({ timeout: 1000 });
+  }).toPass({ timeout: 6000 });
   const before = (await firstRowTime(page)).slice(0, 8);
   await expect.poll(async () => (await firstRowTime(page)).slice(0, 8), { timeout: 6000 }).not.toBe(before);
   // Six rows on view; one more may be sliding out under the clip, hidden from assistive tech.

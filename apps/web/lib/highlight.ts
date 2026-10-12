@@ -5,7 +5,7 @@ import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 
 export type CodeLang = "ts" | "python";
 
-const THEME = "ledgerline-ink";
+const THEME = "opusgen-ink";
 
 // Every token color passes 4.5:1 on ink. Monochrome on purpose: red means failure on this
 // page, so strings and numbers never wear it.
