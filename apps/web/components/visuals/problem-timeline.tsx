@@ -1,181 +1,135 @@
 "use client";
 
 import { cn } from "@ledgerline/ui/lib/cn";
-import { m, useInView, useScroll, useTransform, type MotionValue } from "motion/react";
-import { useRef } from "react";
-import { landing } from "@/content/landing";
-import { Inline } from "@/lib/inline";
-import { reveal, transition } from "@/lib/motion";
-import { useMotionEnhanced } from "@/lib/use-in-view-once";
+import { landing, type TraceStep } from "@/content/landing";
+import { Inline, plain } from "@/lib/inline";
+import { storyVars } from "@/lib/motion";
+import { useStoryState } from "@/lib/use-story-state";
 
-const { dashboard, timeline } = landing.problem;
-const STEPS = timeline.steps.length;
+const { dashboard, trace } = landing.problem;
 
-// Scroll progress (0–1 across the 220vh track) at which each step switches on.
-const STEP_AT = timeline.steps.map((_, i) => 0.06 + (i * 0.8) / (STEPS - 1));
-const RAMP = 0.04;
-const LOST_AT = STEP_AT[timeline.lostStep] ?? 0.66;
-const BACK_AT = STEP_AT[timeline.lostStep + 1] ?? 0.82;
+const seconds = (t: string) => {
+  const [m = 0, s = 0] = t.split(":").map(Number);
+  return m * 60 + s;
+};
+const TOTAL = seconds(trace.steps[trace.steps.length - 1]?.t ?? "1:00");
+const ROW_GAP = 0.24;
 
-// Desktop scroll story (js:motion-safe:lg:*) only when scripts run and motion is welcome. Those classes
-// size the track on first paint, so there is no layout shift when it hydrates.
+const BAR: Record<TraceStep["kind"], string> = {
+  ok: "bg-fg",
+  error: "bg-mark",
+  lost: "bg-mark",
+  end: "bg-fg-muted",
+};
 
-function DashboardCard({ progress, enhanced }: { progress: MotionValue<number>; enhanced: boolean }) {
-  const lost = useTransform(progress, [LOST_AT - RAMP, LOST_AT, BACK_AT - RAMP, BACK_AT], [0, 1, 1, 0]);
-  const signup = useTransform(lost, (v) => 1 - v);
+/** The click-based view of the same session: one signup and a row of zeros. */
+function DashboardPanel() {
   return (
-    <div data-surface="ink" className="flex flex-col gap-8 rounded-panel bg-surface p-8 text-fg-body lg:p-10">
-      <p className="font-mono text-xs tracking-[0.04em] text-fg-secondary">{dashboard.title}</p>
-      <div className="grid gap-8 js:motion-safe:lg:gap-0">
-        <m.div style={enhanced ? { opacity: signup } : undefined} className="flex flex-col gap-4 js:motion-safe:lg:[grid-area:1/1]">
-          <p className="type-h2 text-fg">{dashboard.value}</p>
-          <ul className="flex flex-wrap gap-x-2 font-mono text-[13px] leading-6 text-fg-secondary">
-            {dashboard.metrics.map((metric, i) => (
-              <li key={metric}>
-                {metric}
-                {i < dashboard.metrics.length - 1 ? <span aria-hidden> ·</span> : null}
-              </li>
-            ))}
-          </ul>
-        </m.div>
-        {/* The beat. Static and reduced-motion views show it below; the scroll story crossfades it in place. */}
-        <m.div
-          style={enhanced ? { opacity: lost } : undefined}
-          className={cn(
-            "flex flex-col gap-2 border-t border-hairline pt-8",
-            "js:motion-safe:lg:border-0 js:motion-safe:lg:pt-0 js:motion-safe:lg:opacity-0 js:motion-safe:lg:[grid-area:1/1]",
-            "js:motion-safe:max-lg:hidden",
-          )}
-        >
-          <p className="type-h2 text-accent">{dashboard.lost.value}</p>
-          <p className="text-[15px] text-fg-secondary">{dashboard.lost.sub}</p>
-        </m.div>
+    <div className="flex h-full flex-col rounded-panel border border-hairline bg-raised">
+      <div className="flex h-11 items-center justify-between border-b border-hairline px-5">
+        <p className="text-[13px] font-medium text-fg">{dashboard.tool}</p>
+        <p className="font-mono text-[11px] text-fg-muted">{dashboard.session}</p>
+      </div>
+      <div className="flex flex-1 flex-col gap-6 p-5">
+        <p className="font-display text-[34px] leading-none font-semibold tracking-[-0.02em] text-fg font-stretch-92%">
+          {dashboard.value}
+        </p>
+        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline">
+          {dashboard.metrics.map((metric) => (
+            <div key={metric.label} className="flex flex-col gap-1 bg-raised px-3.5 py-3">
+              <dt className="text-[12px] text-fg-secondary">{metric.label}</dt>
+              <dd className="font-mono text-[15px] text-fg tabular-nums">{metric.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {/* An activity chart with nothing in it: the point of the panel. */}
+        <div className="flex flex-1 flex-col gap-3">
+          <p className="text-[12px] text-fg-secondary">{dashboard.activity.label}</p>
+          <div className="relative min-h-24 flex-1 rounded-card border border-dashed border-hairline-strong">
+            <span aria-hidden className="absolute inset-x-4 bottom-5 h-px bg-fg-muted" />
+            <span className="absolute inset-0 grid place-items-center font-mono text-[12px] text-fg-muted">{dashboard.activity.empty}</span>
+          </div>
+        </div>
+        <p className="flex items-center justify-between text-[13px]">
+          <span className="text-fg-secondary">{dashboard.statusLabel}</span>
+          <span className="flex items-center gap-2 font-medium text-fg">
+            <span aria-hidden className="size-1.5 rounded-full bg-fg-muted" />
+            {dashboard.status}
+          </span>
+        </p>
       </div>
     </div>
   );
 }
 
-function Step({
-  text,
-  index,
-  progress,
-  enhanced,
-}: {
-  text: string;
-  index: number;
-  progress: MotionValue<number>;
-  enhanced: boolean;
-}) {
-  const at = STEP_AT[index] ?? 0;
-  const on = useTransform(progress, [at - RAMP, at], [0, 1]);
-  const textOpacity = useTransform(on, [0, 1], [0.35, 1]);
-  const lost = index === timeline.lostStep;
+function TraceRow({ step, index }: { step: TraceStep; index: number }) {
+  const start = seconds(step.t);
+  const end = seconds(trace.steps[index + 1]?.t ?? step.t);
+  const left = (start / TOTAL) * 100;
+  const width = Math.max(((end - start) / TOTAL) * 100, 1.2);
+  const delay = index * ROW_GAP;
+  const alarm = step.kind === "error" || step.kind === "lost";
+
   return (
-    <li {...reveal(0)} className="relative flex items-start gap-5 py-3.5">
-      <span
-        aria-hidden
-        className="relative z-10 grid size-6 shrink-0 place-items-center rounded-full border-2 border-line-strong bg-paper font-mono text-[11px] font-medium text-fg-muted"
-      >
-        {index + 1}
-        {/* Fills as the step activates. */}
-        <m.span
-          style={enhanced ? { opacity: on } : undefined}
-          className={cn(
-            "absolute -inset-0.5 grid place-items-center rounded-full",
-            lost ? "border-2 border-signal bg-paper text-signal-text" : "bg-ink text-paper",
-          )}
-        >
-          {index + 1}
-        </m.span>
+    <li
+      data-story="rise"
+      style={storyVars(delay, { dur: 0.45 })}
+      className={cn(
+        "grid grid-cols-[44px_minmax(0,1fr)] gap-x-4 border-t border-hairline px-5 py-3 md:grid-cols-[44px_minmax(0,1fr)_minmax(0,0.9fr)] md:items-center",
+        step.kind === "lost" && "bg-mark/5",
+      )}
+    >
+      <span className="font-mono text-[12px] leading-5 text-fg-muted tabular-nums">{step.t}</span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className={cn("text-[14px] leading-5", step.kind === "lost" ? "text-accent" : step.kind === "end" ? "text-fg-secondary" : "text-fg")}>
+          <Inline text={step.label} />
+        </span>
+        <span className={cn("truncate font-mono text-[11px] leading-4", alarm ? "text-accent" : "text-fg-muted")}>{step.detail}</span>
       </span>
-      <div className="flex flex-col gap-3">
-        <m.span style={enhanced ? { opacity: textOpacity } : undefined} className={cn("type-body-l", lost ? "text-signal-text" : "text-fg")}>
-          <Inline text={text} />
-        </m.span>
-        {lost ? <MobileBeat /> : null}
-      </div>
+      {/* Waterfall track: where in the session this step happened, and for how long. */}
+      <span aria-hidden className="relative hidden h-2 rounded-full bg-sunken md:block">
+        <span
+          data-story="grow-x"
+          style={{ ...storyVars(delay + 0.1, { dur: 0.5 }), left: `${left}%`, width: `${width}%` }}
+          className={cn("absolute inset-y-0 origin-left rounded-full", BAR[step.kind])}
+        />
+      </span>
     </li>
   );
 }
 
-/** Mobile has no sticky frame, so the dashboard's verdict flips right where the customer is lost. */
-function MobileBeat() {
-  const ref = useRef<HTMLDivElement>(null);
-  const seen = useInView(ref, { once: true, amount: 1 });
-  return (
-    <div
-      ref={ref}
-      aria-hidden
-      data-surface="ink"
-      className="hidden rounded-card bg-surface px-4 py-3 js:motion-safe:max-lg:block"
-    >
-      <p className="font-mono text-[11px] text-fg-secondary">{dashboard.title}</p>
-      <div className="mt-1 grid">
-        <m.p
-          className="font-display text-xl font-semibold text-fg [grid-area:1/1]"
-          animate={{ opacity: seen ? 0 : 1 }}
-          transition={{ ...transition.reveal, delay: 0.4 }}
-        >
-          {dashboard.value}
-        </m.p>
-        <m.p
-          className="font-display text-xl font-semibold text-accent [grid-area:1/1]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: seen ? 1 : 0 }}
-          transition={{ ...transition.reveal, delay: 0.4 }}
-        >
-          {dashboard.lost.value}
-        </m.p>
-      </div>
-      <m.p
-        className="mt-1 text-sm text-fg-secondary"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: seen ? 1 : 0 }}
-        transition={{ ...transition.reveal, delay: 0.7 }}
-      >
-        {dashboard.lost.sub}
-      </m.p>
-    </div>
-  );
-}
-
+/** One illustrative session, seen two ways. The trace plays once as it scrolls into view. */
 export function ProblemStory() {
-  const track = useRef<HTMLDivElement>(null);
-  const enhanced = useMotionEnhanced("(min-width: 1024px)");
-  const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
-  const line = useTransform(scrollYProgress, [STEP_AT[0] ?? 0, STEP_AT[STEPS - 1] ?? 1], [0, 1]);
-  const signalLine = useTransform(scrollYProgress, [LOST_AT - RAMP, LOST_AT], [0, 1]);
+  const [ref, state] = useStoryState<HTMLDivElement>(0.3);
+  const outcomeDelay = trace.steps.length * ROW_GAP + 0.2;
 
   return (
-    <div ref={track} data-problem-track className="relative js:motion-safe:lg:h-[220vh]">
-      <div
-        className={cn(
-          "grid items-start gap-x-6 gap-y-12 lg:grid-cols-12",
-          "js:motion-safe:lg:sticky js:motion-safe:lg:top-0 js:motion-safe:lg:h-screen js:motion-safe:lg:content-center",
-        )}
-      >
-        <div className="lg:col-span-5">
-          <DashboardCard progress={scrollYProgress} enhanced={enhanced} />
+    <div ref={ref} data-visual={state} className="grid gap-4 lg:grid-cols-12 lg:gap-5">
+      <div className="lg:col-span-5">
+        <DashboardPanel />
+      </div>
+
+      <div className="flex flex-col overflow-hidden rounded-panel border border-hairline bg-raised lg:col-span-7">
+        <div className="flex h-11 items-center justify-between gap-4 px-5">
+          <p className="text-[13px] font-medium text-fg">{trace.title}</p>
+          <p className="font-mono text-[11px] whitespace-nowrap text-fg-muted">
+            <span className="text-fg">{trace.agent}</span> · {trace.duration}
+          </p>
         </div>
-        <div className="flex flex-col gap-8 lg:col-span-6 lg:col-start-7">
-          <h3 className="font-mono text-xs tracking-[0.04em] text-fg-secondary">{timeline.title}</h3>
-          <ol className="relative flex flex-col">
-            <span aria-hidden className="absolute top-3 bottom-3 left-[11px] w-0.5 bg-line" />
-            <m.span
-              aria-hidden
-              style={enhanced ? { scaleY: line } : undefined}
-              className="absolute top-3 bottom-3 left-[11px] w-0.5 origin-top bg-ink"
-            />
-            {/* From step 5 the line turns signal. */}
-            <m.span
-              aria-hidden
-              style={enhanced ? { scaleY: line, opacity: signalLine } : undefined}
-              className="absolute top-3 bottom-3 left-[11px] w-0.5 origin-top bg-signal opacity-0"
-            />
-            {timeline.steps.map((step, i) => (
-              <Step key={step} text={step} index={i} progress={scrollYProgress} enhanced={enhanced} />
-            ))}
-          </ol>
+        <ol aria-label={plain(trace.title)}>
+          {trace.steps.map((step, i) => (
+            <TraceRow key={step.t} step={step} index={i} />
+          ))}
+        </ol>
+        <div
+          data-story="fade"
+          style={storyVars(outcomeDelay, { dur: 0.5 })}
+          className="mt-auto flex flex-col gap-1 border-t border-mark/30 bg-mark/7 px-5 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+        >
+          <p className="font-display text-[22px] leading-tight font-semibold tracking-[-0.015em] text-accent font-stretch-92%">
+            {trace.outcome.value}
+          </p>
+          <p className="text-[13px] text-fg-secondary">{trace.outcome.sub}</p>
         </div>
       </div>
     </div>

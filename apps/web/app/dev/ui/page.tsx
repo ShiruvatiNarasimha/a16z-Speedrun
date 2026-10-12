@@ -22,38 +22,39 @@ import { highlight } from "@/lib/highlight";
 import { ToggleDemo } from "./toggle-demo";
 
 export const metadata: Metadata = {
-  title: "UI primitives · Ledgerline",
+  title: "UI primitives · Opusgen",
   robots: { index: false, follow: false },
 };
 
 const TS_SAMPLE = `// middleware.ts
-import { ledgerline } from "@ledgerline/next";
-export default ledgerline({ key: process.env.LEDGERLINE_KEY });`;
+import { opusgen } from "@opusgen/next";
+export default opusgen({ key: process.env.OPUSGEN_KEY });`;
 
 const PY_SAMPLE = `# main.py
 import os
 
 from fastapi import FastAPI
-from ledgerline.fastapi import LedgerlineMiddleware
+from opusgen.fastapi import OpusgenMiddleware
 
 app = FastAPI()
-app.add_middleware(LedgerlineMiddleware, key=os.environ["LEDGERLINE_KEY"])`;
+app.add_middleware(OpusgenMiddleware, key=os.environ["OPUSGEN_KEY"])`;
 
 const TYPE_ROLES = [
-  ["type-display", "Display · Space Grotesk 600 · 88/92 → 48/52", "Your biggest users are AI agents."],
-  ["type-h2", "H2 · Space Grotesk 600 · 56/62 → 36/42", "Two engines. One answer."],
-  ["type-h3", "H3 · Space Grotesk 600 · 28/34 → 22/28", "Fix and verify"],
-  ["type-number", "Big number · Space Grotesk 600 · 96 → 64", "66%"],
-  ["type-body-l", "Body L · IBM Plex Sans 400 · 20/32 → 18/28", "Ledgerline shows how AI agents find, use and pay for your product, across docs, API, MCP and signup."],
-  ["type-body", "Body · IBM Plex Sans 400 · 17/28 → 16/26", "Agents don't click, scroll or file tickets. They read your docs as text, call your API, hit an error, and quietly switch to a competitor."],
-  ["type-eyebrow text-accent", "Eyebrow · IBM Plex Mono 500 · 13/16 → 12/16", "How it works"],
-  ["type-data", "Data · IBM Plex Mono 400 · 14/22 → 13/20", "14:02:19 · cursor · api · POST /v1/send · 403"],
+  ["type-display", "Display · Archivo 600, 88% width · 80 → 44", "See what AI agents do with your product."],
+  ["type-h2", "H2 · Archivo 600, 88% width · 52 → 32", "Your dashboard logged a signup. The agent installed a competitor."],
+  ["type-chapter", "Chapter · Archivo 600, 90% width · 34 → 26", "Ship the fix with the proof attached."],
+  ["type-h3", "H3 · Archivo 600, 94% width · 24 → 20", "Model-release alerts"],
+  ["type-number", "Number · Archivo 600, 88% width · 56 → 40", "66%"],
+  ["type-body-l", "Body L · IBM Plex Sans 400 · 20 → 17", "Opusgen tracks the coding agents that read your docs, sign up and call your API."],
+  ["type-body", "Body · IBM Plex Sans 400 · 16 → 15", "Agents don’t click, scroll or file tickets. They read your docs as text, call your API and hit an error."],
+  ["type-label text-fg-muted", "Label · IBM Plex Mono 400 · 12, sentence case", "Illustrative data"],
+  ["type-data", "Data · IBM Plex Mono 400 · 13 → 12", "14:02:19 · cursor · api · POST /v1/send · 403"],
 ] as const;
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-5 border-t border-hairline pt-8">
-      <h3 className="type-eyebrow text-fg-secondary">{title}</h3>
+      <h3 className="type-label text-fg-secondary">{title}</h3>
       {children}
     </div>
   );
@@ -68,7 +69,7 @@ function SurfaceDemo({ theme }: { theme: SectionTheme }) {
           <h2 className="type-h2 max-w-[18ch] text-fg">Agents became the majority user.</h2>
           <p className="type-body-l max-w-[62ch] text-fg-secondary">
             Secondary text sits at body size with a footnote
-            <Footnote n={1} href="#source-mintlify" label="Source 1: Mintlify, State of docs traffic" /> and an inline{" "}
+            <Footnote n={1} href="https://www.mintlify.com/blog/state-of-docs-traffic" target="_blank" rel="noopener noreferrer" label="Source 1: Mintlify, State of docs traffic (opens in a new tab)" /> and an inline{" "}
             <a href="#top" className="text-fg underline underline-offset-4">
               link
             </a>
@@ -76,7 +77,7 @@ function SurfaceDemo({ theme }: { theme: SectionTheme }) {
           </p>
         </div>
 
-        {theme !== "signal" && (
+        {theme !== "wash" && (
           <>
             <Group title="Button · variants × sizes × states">
               <div className="flex flex-wrap items-center gap-3">
@@ -120,7 +121,7 @@ function SurfaceDemo({ theme }: { theme: SectionTheme }) {
                   <Stat
                     value="66%"
                     label="of traffic on Mintlify-hosted docs came from agents in July 2026, up from 15% in January"
-                    footnote={<Footnote n={1} href="#source-mintlify" label="Source 1: Mintlify, State of docs traffic" />}
+                    footnote={<Footnote n={1} href="https://www.mintlify.com/blog/state-of-docs-traffic" target="_blank" rel="noopener noreferrer" label="Source 1: Mintlify, State of docs traffic (opens in a new tab)" />}
                   />
                 </Card>
                 <Card interactive data-demo={`${theme}-card`}>
@@ -177,9 +178,9 @@ function SurfaceDemo({ theme }: { theme: SectionTheme }) {
               <div className="flex items-center gap-8 text-fg">
                 <span className="flex items-center gap-2.5">
                   <BrandMark />
-                  <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">Ledgerline</span>
+                  <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">Opusgen</span>
                 </span>
-                <BrandMark className="h-10" title="Ledgerline" />
+                <BrandMark className="h-10" title="Opusgen" />
               </div>
             </Group>
           </>
@@ -234,7 +235,7 @@ export default async function DevUiPage() {
 
       <SurfaceDemo theme="paper" />
       <SurfaceDemo theme="ink" />
-      <SurfaceDemo theme="signal" />
+      <SurfaceDemo theme="wash" />
 
       <Section rhythm="none" className="py-16" aria-label="Disclosure and code">
         <Container className="flex flex-col gap-12">
@@ -243,7 +244,7 @@ export default async function DevUiPage() {
               <AccordionItem value="q1">
                 <AccordionTrigger>Is this SEO or GEO?</AccordionTrigger>
                 <AccordionContent>
-                  No. GEO tools measure what chatbots say about your brand. Ledgerline measures whether agents can actually use
+                  No. GEO tools measure what chatbots say about your brand. Opusgen measures whether agents can actually use
                   your product, and what that is worth.
                 </AccordionContent>
               </AccordionItem>

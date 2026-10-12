@@ -9,6 +9,28 @@ export const ease = tokens.ease;
 export const spring = tokens.spring;
 export const stagger = tokens.stagger;
 
+/**
+ * The hero's live stream (seconds unless noted). Rows glide between slots on the compositor
+ * with the ease.out curve; arrival gaps follow the real spacing between requests
+ * (seconds × msPerSecond), clamped so a glide always finishes before the next row lands.
+ */
+export const streamMotion = {
+  slide: dur.reveal,
+  tint: 1.8,
+  msPerSecond: 230,
+  minGapMs: 760,
+  maxGapMs: 2100,
+} as const;
+
+/** The hero's identification terminal: lines append at the bottom, snappier than the stream. */
+export const terminalMotion = {
+  slide: 0.32,
+  tint: 1.4,
+  msPerSecond: 700,
+  minGapMs: 900,
+  maxGapMs: 1700,
+} as const;
+
 /** At most six items stagger; the rest share the last delay. */
 export function staggerDelay(index: number, step: number = stagger) {
   return Math.min(index, tokens.maxStaggered - 1) * step;
@@ -34,6 +56,17 @@ export function reveal(index = 0, options: { at?: "default" | "center"; slow?: b
   if (options.slow) (style as Record<string, string>)["--reveal-dur"] = "900ms";
   const kind = options.at === "center" ? "center" : options.fade ? "fade" : "";
   return { "data-reveal": kind, style };
+}
+
+/**
+ * Per-element timing for CSS story visuals (globals.css, [data-story]). Delay and duration are
+ * in seconds; `from` is the starting scale for "grow-x".
+ */
+export function storyVars(delay: number, options: { dur?: number; from?: number } = {}) {
+  const style: Record<string, string | number> = { "--story-delay": `${delay}s` };
+  if (options.dur !== undefined) style["--story-dur"] = `${options.dur}s`;
+  if (options.from !== undefined) style["--story-from"] = options.from;
+  return style as CSSProperties;
 }
 
 /** For above-the-fold entrances that must not wait for hydration (the hero). CSS keyframes. */

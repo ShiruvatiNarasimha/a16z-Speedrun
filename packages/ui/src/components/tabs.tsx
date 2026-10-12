@@ -20,8 +20,10 @@ export function TabsList({ variant = "underline", className, ...props }: TabsLis
       <TabsPrimitive.List
         data-variant={variant}
         className={cn(
-          variant === "underline" && "flex gap-6 overflow-x-auto border-b border-hairline",
-          variant === "segmented" && "inline-flex w-fit gap-1 rounded-control border border-hairline p-1",
+          // The rule is an inset shadow, not a border, so the active underline can sit on it
+          // without being clipped by the horizontal scroll container.
+          variant === "underline" && "flex gap-6 overflow-x-auto shadow-[inset_0_-1px_0_var(--hairline)]",
+          variant === "segmented" && "inline-flex w-fit gap-0.5 rounded-control bg-sunken p-0.5",
           className,
         )}
         {...props}
@@ -40,13 +42,13 @@ export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsP
         "disabled:pointer-events-none disabled:opacity-50",
         variant === "underline" && [
           // The list scrolls horizontally on small screens, which would clip an outset focus ring.
-          "relative h-11 rounded-[6px] font-sans text-[15px] font-medium focus-visible:-outline-offset-2",
-          "after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-signal after:opacity-0",
+          "relative h-10 rounded-[6px] font-sans text-sm font-medium focus-visible:-outline-offset-2",
+          "after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-fg after:opacity-0",
           "after:transition-opacity after:duration-(--dur-base) data-[state=active]:after:opacity-100",
         ],
         variant === "segmented" && [
-          "h-8 rounded-[6px] px-3 font-mono text-[13px]",
-          "hover:bg-fg/5 data-[state=active]:bg-fg/10",
+          "h-7 rounded-[6px] px-2.5 font-mono text-xs",
+          "data-[state=active]:bg-raised data-[state=active]:shadow-[0_0_0_1px_var(--hairline),0_1px_2px_rgb(0_0_0/0.06)]",
         ],
         className,
       )}

@@ -1,6 +1,6 @@
 import { test, type Page } from "@playwright/test";
 
-const OUT = "screenshots/phase-4";
+const OUT = "screenshots/redesign";
 
 async function open(page: Page) {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -8,11 +8,14 @@ async function open(page: Page) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-async function scrollToCenter(page: Page, selector: string) {
-  await page.locator(selector).first().evaluate((el) => {
-    const rect = el.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2, behavior: "instant" });
-  });
+async function visit(page: Page, selector: string, settle = 1800) {
+  const target = await page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  for (let y = 0; y < target; y += 450) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(60);
+  }
+  await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await page.waitForTimeout(settle);
 }
 
 test("@screenshot motion states", async ({ page }) => {
@@ -23,29 +26,22 @@ test("@screenshot motion states", async ({ page }) => {
   await page.waitForTimeout(4200);
   await page.screenshot({ path: `${OUT}/hero-live.png` });
 
-  // Funnel tab bars.
-  await page.getByRole("tab", { name: "Funnel" }).click();
-  await page.waitForTimeout(1200);
-  await page.locator("#hero [role='group']").screenshot({ path: `${OUT}/hero-funnel.png` });
+  // The problem trace after it has played.
+  await visit(page, "#problem ol", 2600);
+  await page.screenshot({ path: `${OUT}/problem-trace.png` });
 
-  // S5 at the step-5 beat.
-  await page.evaluate(() => {
-    const track = document.querySelector<HTMLElement>("[data-problem-track]")!;
-    const top = track.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + 0.72 * (track.offsetHeight - window.innerHeight), behavior: "instant" });
-  });
-  await page.waitForTimeout(500);
-  await page.screenshot({ path: `${OUT}/problem-beat.png` });
+  // The funnel filtered to the agent that fails most.
+  await visit(page, "figure[aria-label*='agent funnel']");
+  await page.getByRole("radiogroup", { name: "Filter by agent" }).getByRole("radio", { name: "cursor" }).click();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/funnel-cursor.png` });
 
-  // S7 sticky story at steps 2 and 5, after their visuals have played.
-  for (const index of [1, 4]) {
-    await scrollToCenter(page, `#how li[data-index='${index}']`);
-    await page.waitForTimeout(1800);
-    await page.screenshot({ path: `${OUT}/how-step-${index + 1}.png` });
-  }
+  // The lab run after its sweep.
+  await visit(page, "figure[aria-label*='lab run']", 2400);
+  await page.screenshot({ path: `${OUT}/lab-run.png` });
 
   // Report after switching to Databases.
-  await scrollToCenter(page, "#report [role='tablist']");
+  await visit(page, "#report [role='tablist']");
   await page.getByRole("tab", { name: "Databases" }).click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/report-databases.png` });

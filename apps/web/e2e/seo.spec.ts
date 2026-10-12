@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("head metadata, Markdown alternate, and JSON-LD", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("Ledgerline · Analytics for software whose users are AI agents");
+  await expect(page).toHaveTitle("Opusgen · Analytics for software whose users are AI agents");
 
   const description = await page.locator('meta[name="description"]').getAttribute("content");
   expect(description?.length).toBeLessThanOrEqual(155);

@@ -40,7 +40,10 @@ export function AnimatedNumber({
 }: AnimatedNumberProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const count = useMotionValue(value);
-  const text = useTransform(count, (v) => `${prefix}${v.toFixed(decimals)}${suffix}`);
+  const text = useTransform(
+    count,
+    (v) => `${prefix}${v.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}${suffix}`,
+  );
   const stage = useInViewOnce(ref);
   // Driven numbers only count on an off → on change, never on first mount.
   const previousMode = useRef(mode);

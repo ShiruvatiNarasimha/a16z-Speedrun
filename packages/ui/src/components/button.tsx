@@ -6,26 +6,25 @@ import { cn } from "../lib/cn";
 export const buttonVariants = cva(
   [
     "inline-flex shrink-0 items-center justify-center gap-2 rounded-control font-sans font-medium whitespace-nowrap select-none",
-    "transition-[translate,background-color,border-color,color] duration-(--dur-micro) ease-out",
-    "motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0",
+    "transition-[background-color,border-color,color,box-shadow] duration-(--dur-micro) ease-out",
     "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     "[&_svg]:size-4 [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
+        // Ink on paper, paper on ink. Red is reserved for problems in the data, never for CTAs.
         primary: [
-          "bg-signal text-ink hover:bg-[color-mix(in_oklab,var(--color-signal),var(--color-paper)_14%)]",
-          // A half-transparent signal turns muddy on ink, so disabled primaries go neutral instead.
-          "disabled:bg-hairline-strong disabled:text-fg-muted disabled:opacity-100",
-          "aria-disabled:bg-hairline-strong aria-disabled:text-fg-muted aria-disabled:opacity-100",
+          "bg-fg text-surface shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]",
+          "hover:bg-[color-mix(in_oklab,var(--fg),var(--surface)_16%)]",
         ],
-        secondary: "border border-hairline-strong text-fg hover:border-fg/40 hover:bg-fg/5",
-        ghost: "text-fg hover:bg-fg/5",
+        secondary: "border border-hairline-strong bg-raised text-fg hover:border-fg/35",
+        ghost: "text-fg-secondary hover:bg-fg/5 hover:text-fg",
       },
       size: {
-        md: "h-10 px-4 text-[15px]",
-        lg: "h-12 px-6 text-base",
+        sm: "h-8 px-3 text-[13px]",
+        md: "h-9 px-3.5 text-sm",
+        lg: "h-11 px-5 text-[15px]",
       },
     },
     defaultVariants: {

@@ -15,7 +15,7 @@ test("markdown negotiation on / and the agent routes", async ({ request }) => {
   expect(md.headers()["content-type"]).toContain("text/markdown");
   expect(md.headers()["vary"]).toContain("Accept");
   const body = await md.text();
-  expect(body.startsWith("# Ledgerline")).toBe(true);
+  expect(body.startsWith("# Opusgen")).toBe(true);
 
   const html = await request.get("/", { headers: { Accept: "text/html,*/*;q=0.8" } });
   expect(html.headers()["content-type"]).toContain("text/html");
@@ -59,9 +59,11 @@ test("Agent View toggles, keeps scroll position, and syncs the URL", async ({ pa
   await humanToggle(page).click();
   await expect(page.locator("#pricing")).toBeVisible();
   await expect(page).not.toHaveURL(/view=agent/);
-  const htmlTop = await page.locator("#pricing").evaluate((el) => el.getBoundingClientRect().top);
-  expect(htmlTop).toBeGreaterThan(0);
-  expect(htmlTop).toBeLessThan(200);
+  // Sections mounting for the first time may load their code a beat later; the view keeps the
+  // target anchored while they settle.
+  const htmlTop = () => page.locator("#pricing").evaluate((el) => el.getBoundingClientRect().top);
+  await expect.poll(htmlTop, { timeout: 3000 }).toBeGreaterThan(0);
+  await expect.poll(htmlTop, { timeout: 3000 }).toBeLessThan(200);
 });
 
 test("a shared ?view=agent link opens in Agent View, server-rendered", async ({ page, request }) => {

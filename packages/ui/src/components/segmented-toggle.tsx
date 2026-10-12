@@ -31,16 +31,16 @@ export function SegmentedToggle<T extends string>({
         if (next) onValueChange(next as T);
       }}
       aria-label={label}
-      className={cn("inline-flex items-center gap-0.5 rounded-control border border-hairline p-0.5", className)}
+      className={cn("inline-flex w-max items-center gap-0.5 rounded-control bg-sunken p-0.5", className)}
     >
       {options.map((option) => (
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
           className={cn(
-            "h-7 rounded-[8px] px-2.5 font-mono text-xs text-fg-secondary",
+            "h-7 shrink-0 rounded-[6px] px-2.5 font-mono text-xs whitespace-nowrap text-fg-secondary",
             "transition-colors duration-(--dur-micro) ease-out hover:text-fg",
-            "data-[state=on]:bg-fg data-[state=on]:text-surface",
+            "data-[state=on]:bg-raised data-[state=on]:text-fg data-[state=on]:shadow-[0_0_0_1px_var(--hairline),0_1px_2px_rgb(0_0_0/0.06)]",
           )}
         >
           {option.label}

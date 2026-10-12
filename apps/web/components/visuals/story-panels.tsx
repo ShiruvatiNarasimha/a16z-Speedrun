@@ -1,10 +1,10 @@
 "use client";
 
 import { cn } from "@ledgerline/ui/lib/cn";
-import { m, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { landing } from "@/content/landing";
-import { reveal, transition } from "@/lib/motion";
+import { reveal } from "@/lib/motion";
 import { useInViewOnce, useMotionEnhanced } from "@/lib/use-in-view-once";
 import { IllustrativeLabel } from "./illustrative-label";
 import { LabGrid } from "./lab-grid";
@@ -125,20 +125,23 @@ export function HowStory() {
 
       <div className="hidden js:motion-safe:xl:col-span-7 js:motion-safe:xl:block">
         <div className="sticky top-0 flex h-screen items-center">
-          <div className="grid w-full">
-            {how.steps.map((step, i) => (
-              <m.div
-                key={step.key}
-                initial={false}
-                animate={{ opacity: i === shown ? 1 : 0 }}
-                transition={transition.base}
-                aria-hidden={i === shown ? undefined : true}
-                className={cn("[grid-area:1/1]", i !== shown && "pointer-events-none")}
-              >
-                <StoryPanel step={step} storyActive={enhanced ? i === active : undefined} />
-              </m.div>
-            ))}
-          </div>
+          {/* Built only where the sticky story runs; elsewhere it would be hidden weight to hydrate. */}
+          {enhanced ? (
+            <div className="grid w-full">
+              {how.steps.map((step, i) => (
+                <div
+                  key={step.key}
+                  aria-hidden={i === shown ? undefined : true}
+                  className={cn(
+                    "transition-opacity duration-(--dur-base) ease-out [grid-area:1/1]",
+                    i === shown ? "opacity-100" : "pointer-events-none opacity-0",
+                  )}
+                >
+                  <StoryPanel step={step} storyActive={i === active} />
+                </div>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </div>

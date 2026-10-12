@@ -18,13 +18,13 @@ export const placeholders = {
   CONTACT_EMAIL: {
     value: "[CONTACT_EMAIL]",
     owner: "founders",
-    usedIn: "Footer › Contact, pricing › Talk to us",
+    usedIn: "Footer › Contact, FAQ › Email us, pricing › Talk to us",
     note: "Until set, 'Talk to us' points at the report form.",
   },
   PRIVACY_URL: {
     value: "[PRIVACY_URL]",
     owner: "founders",
-    usedIn: "S17 legal microcopy, footer",
+    usedIn: "Report form legal microcopy, footer",
     note: "Privacy policy URL.",
   },
   TERMS_URL: {
@@ -36,7 +36,7 @@ export const placeholders = {
   REPORT_SLA: {
     value: "[REPORT_SLA]",
     owner: "founders",
-    usedIn: "S17 success state",
+    usedIn: "Report form success state",
     note: "How soon a requested report arrives, e.g. '3 business days'.",
   },
   REPORT_WEBHOOK_URL: {
@@ -48,19 +48,19 @@ export const placeholders = {
   SUPPORTED_AGENTS: {
     value: "[SUPPORTED_AGENTS]",
     owner: "founders",
-    usedIn: "FAQ, agents strip",
+    usedIn: "FAQ, hero agents row",
     note: "Agents supported at launch. The strip's list must match.",
   },
   SECURITY_STATUS: {
     value: "[SECURITY_STATUS]",
     owner: "founders",
-    usedIn: "S13 trust",
+    usedIn: "Install › What we see, and what we never see",
     note: "State only what is true. Never 'SOC 2 certified' without confirmation.",
   },
   GROWTH_PRICE: {
     value: "[GROWTH_PRICE]",
     owner: "founders",
-    usedIn: "S14 pricing",
+    usedIn: "Pricing › Growth",
     note: "Starting monthly price for Growth.",
   },
   ABOUT_URL: {
@@ -84,15 +84,15 @@ export const placeholders = {
   SDK_SNIPPETS: {
     value: "[SDK_SNIPPETS]",
     owner: "engineering",
-    usedIn: "S10 install code tabs",
+    usedIn: "Install code tabs",
     note:
-      "Package names (@ledgerline/next, @ledgerline/cloudflare, @ledgerline/mcp, ledgerline) and API shapes are " +
+      "Package names (@opusgen/next, @opusgen/cloudflare, @opusgen/mcp, opusgen) and API shapes are " +
       "illustrative and must match the real SDK. Next.js 16 calls the file proxy.ts, not middleware.ts.",
   },
   SOCIAL_PROOF: {
     value: "[SOCIAL_PROOF]",
     owner: "founders",
-    usedIn: "<SocialProof /> slot in app/page.tsx (commented out)",
+    usedIn: "<SocialProof /> slot in components/landing-page.tsx (commented out)",
     note: "Real logos or quotes only, with written permission.",
   },
 } satisfies Record<string, Placeholder>;

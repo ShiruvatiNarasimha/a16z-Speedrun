@@ -1,11 +1,12 @@
-import { IBM_Plex_Mono, IBM_Plex_Sans, Space_Grotesk } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 
-// Only the display weight is preloaded: it paints the H1, which is the LCP element.
-export const display = Space_Grotesk({
+// Headlines. Variable on weight and width; the type scale sets it semi-condensed. Preloaded
+// because it paints the H1, which is the LCP element.
+export const display = Archivo({
   subsets: ["latin"],
-  weight: "600",
+  axes: ["wdth"],
   display: "swap",
-  variable: "--font-space-grotesk",
+  variable: "--font-archivo",
 });
 
 // One variable file covers 400 (text), 500 (controls) and 600 (emphasis).

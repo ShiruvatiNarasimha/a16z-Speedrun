@@ -23,23 +23,27 @@ export function Nav() {
 
   // The section crossing the middle of the viewport owns the underline.
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  // Looked up by id on each frame of scroll, so it survives sections re-rendering.
   useEffect(() => {
-    const visible = new Set<string>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) visible.add(entry.target.id);
-          else visible.delete(entry.target.id);
-        }
-        setActiveSection(SECTION_IDS.find((id) => visible.has(id)) ?? null);
-      },
-      { rootMargin: "-45% 0px -50% 0px" },
-    );
-    for (const id of SECTION_IDS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.45;
+      const active = SECTION_IDS.find((id) => {
+        const rect = document.getElementById(id)?.getBoundingClientRect();
+        return rect ? rect.top <= line && rect.bottom > line : false;
+      });
+      setActiveSection(active ?? null);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, [view]);
 
   useEffect(() => {
@@ -54,26 +58,28 @@ export function Nav() {
   return (
     <header
       id={nav.id}
-      data-surface={scrolled ? "paper" : "ink"}
+      // Agent View is a dark terminal page, so the nav follows it there.
+      data-surface={view === "agent" ? "ink" : "paper"}
       className={cn(
-        "sticky top-0 z-40 h-16 border-b transition-[background-color,border-color] duration-(--dur-base) ease-out",
-        scrolled ? "border-hairline bg-paper/85 backdrop-blur-md" : "border-transparent bg-transparent",
+        "sticky top-0 z-40 h-14 border-b backdrop-blur-md transition-[background-color,border-color] duration-(--dur-base) ease-out",
+        "bg-[color-mix(in_oklab,var(--surface)_86%,transparent)]",
+        scrolled ? "border-hairline" : "border-transparent",
       )}
     >
-      <div className="mx-auto flex h-full w-full max-w-page items-center gap-6 px-6 lg:px-10">
+      <div className="mx-auto flex h-full w-full max-w-page items-center gap-6 px-5 md:px-8 lg:px-10">
         <a href="#top" aria-label={nav.homeLabel} className="flex shrink-0 items-center gap-2.5 rounded-[6px] text-fg">
           <BrandMark />
-          <span className="font-display text-[19px] font-semibold tracking-[-0.02em]">{common.brand}</span>
+          <span className="font-display text-[19px] font-semibold tracking-[-0.02em] font-stretch-92%">{common.brand}</span>
         </a>
 
         <nav aria-label={nav.label} className="hidden flex-1 justify-center lg:flex">
-          <ul className="flex items-center gap-7">
+          <ul className="flex items-center gap-1">
             {nav.links.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
                   className={cn(
-                    "relative rounded-[4px] text-[15px] font-medium transition-colors duration-(--dur-micro) hover:text-fg",
+                    "relative flex h-8 items-center rounded-[6px] px-3 text-sm transition-colors duration-(--dur-micro) hover:text-fg",
                     activeSection === link.href.slice(1) ? "text-fg" : "text-fg-secondary",
                   )}
                 >
@@ -83,7 +89,7 @@ export function Nav() {
                       layoutId="nav-active"
                       aria-hidden
                       transition={transition.layout}
-                      className="absolute inset-x-0 -bottom-1.5 h-0.5 bg-signal"
+                      className="absolute inset-x-3 -bottom-[11px] h-px bg-fg"
                     />
                   ) : null}
                 </a>

@@ -8,74 +8,87 @@ async function open(page: Page, width = 1440, height = 900) {
   await page.evaluate(() => document.fonts.ready);
 }
 
-/** Scrolls so the S5 track is at the given progress (0–1) through its sticky range. */
-async function scrollProblemTo(page: Page, progress: number) {
-  await page.evaluate((p) => {
-    const track = document.querySelector<HTMLElement>("[data-problem-track]");
-    if (!track) throw new Error("no track");
-    const top = track.getBoundingClientRect().top + window.scrollY;
-    const range = track.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + p * range, behavior: "instant" });
-  }, progress);
-  await page.waitForTimeout(400);
+/** Scrolls the way a visitor does, so deferred sections hydrate and arm before they arrive. */
+async function scrollTo(page: Page, selector: string) {
+  const target = await page.locator(selector).first().evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  for (let y = 0; y < target; y += 450) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
+    await page.waitForTimeout(60);
+  }
+  await page.locator(selector).first().evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 }
 
-const opacityOf = (page: Page, text: string) =>
-  page.getByText(text, { exact: true }).first().evaluate((el) => Number(getComputedStyle(el.parentElement!).opacity));
+/** Opacity of the nearest story element around the given text. */
+const storyOpacity = (page: Page, text: string) =>
+  page
+    .getByText(text, { exact: true })
+    .first()
+    .evaluate((el) => Number(getComputedStyle(el.closest("[data-story]") ?? el).opacity));
 
 test("hero stream adds rows while visible", async ({ page }) => {
   await open(page);
+  // The stream sits just under the fold at 1440×900 and pauses off screen.
+  await page.locator("#hero ol").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   const before = (await firstRowTime(page)).slice(0, 8);
-  await page.waitForTimeout(2600);
-  expect((await firstRowTime(page)).slice(0, 8)).not.toBe(before);
-  await expect(page.locator("#hero ol > li")).toHaveCount(7);
+  await expect.poll(async () => (await firstRowTime(page)).slice(0, 8), { timeout: 6000 }).not.toBe(before);
+  // Six rows on view; one more may be sliding out under the clip, hidden from assistive tech.
+  await expect(page.locator("#hero ol > li:not([aria-hidden])")).toHaveCount(6);
 });
 
 test("hero stream is static under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
   const before = await firstRowTime(page);
-  await page.waitForTimeout(2600);
+  await page.waitForTimeout(3000);
   expect(await firstRowTime(page)).toBe(before);
 });
 
-test("S5: the step-5 beat swaps the dashboard to '1 customer lost', and step 6 swaps it back", async ({ page }) => {
+test("problem: the trace plays once and lands on '1 customer lost'", async ({ page }) => {
   await open(page);
-  await scrollProblemTo(page, 0.4);
-  expect(await opacityOf(page, "1 customer lost")).toBeLessThan(0.1);
-  await scrollProblemTo(page, 0.72);
-  expect(await opacityOf(page, "1 customer lost")).toBeGreaterThan(0.9);
-  expect(await opacityOf(page, "1 new signup")).toBeLessThan(0.1);
-  await scrollProblemTo(page, 0.98);
-  expect(await opacityOf(page, "1 new signup")).toBeGreaterThan(0.9);
+  await scrollTo(page, "#problem ol");
+  await expect.poll(() => storyOpacity(page, "1 customer lost"), { timeout: 6000 }).toBeGreaterThan(0.95);
+  // The click-based dashboard never notices.
+  await expect(page.getByText("Healthy", { exact: true })).toBeVisible();
 });
 
-test("S7: the sticky panel follows the active step", async ({ page }) => {
+test("funnel: filtering by agent shows where that agent drops", async ({ page }) => {
   await open(page);
-  const step = page.locator("#how li[data-index='3']");
-  await step.evaluate((el) => {
-    const rect = el.getBoundingClientRect();
-    window.scrollTo({ top: window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2, behavior: "instant" });
-  });
-  await page.waitForTimeout(700);
-  const visible = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>("#how .sticky [role='img']")]
-      .filter((panel) => Number(getComputedStyle(panel.parentElement!).opacity) > 0.9)
-      .map((panel) => panel.getAttribute("aria-label")),
-  );
-  expect(visible).toHaveLength(1);
-  expect(visible[0]).toContain("five agents by eight tasks");
+  await scrollTo(page, "#how");
+  const funnel = page.getByRole("figure", { name: /agent funnel/i });
+  await funnel.scrollIntoViewIfNeeded();
+  await expect(funnel).toContainText("43% of keys reach a working call");
+  await page.getByRole("radiogroup", { name: "Filter by agent" }).getByRole("radio", { name: "cursor" }).click();
+  await expect(funnel).toContainText("27% of keys reach a working call", { timeout: 4000 });
+  await expect(funnel).toContainText("$4.6k");
 });
 
-test("reduced motion renders S5 as normal stacked content", async ({ page }) => {
+test("lab: the run sweeps in and every cell ends visible", async ({ page }) => {
+  await open(page);
+  await scrollTo(page, "#how");
+  const run = page.getByRole("figure", { name: /lab run/i });
+  await run.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect
+    .poll(() => run.evaluate((el) => [...el.querySelectorAll("[data-story]")].every((cell) => Number(getComputedStyle(cell).opacity) > 0.95)), {
+      timeout: 6000,
+    })
+    .toBe(true);
+});
+
+test("report: switching category moves 'you' and swaps the diagnosis", async ({ page }) => {
+  await open(page);
+  await scrollTo(page, "#report");
+  await page.getByRole("tab", { name: "Databases" }).click();
+  const panel = page.locator("#report [role='tabpanel']");
+  await expect(panel).toContainText("Rowstack");
+  await expect(panel).toContainText("CLI login needs a browser");
+  await expect(page.getByRole("tab", { name: "Databases" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("reduced motion shows every story in its final state", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
-  const ratio = await page.evaluate(() => {
-    const track = document.querySelector<HTMLElement>("[data-problem-track]");
-    return (track?.offsetHeight ?? 0) / window.innerHeight;
-  });
-  expect(ratio).toBeLessThan(1.2);
-  await expect(page.getByText("1 customer lost", { exact: true }).first()).toBeVisible();
+  await scrollTo(page, "#problem ol");
+  expect(await storyOpacity(page, "1 customer lost")).toBeGreaterThan(0.95);
 });
 
 test("@screenshot reduced-motion full page", async ({ page }) => {
@@ -90,5 +103,5 @@ test("@screenshot reduced-motion full page", async ({ page }) => {
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(500);
-  await page.screenshot({ path: "screenshots/phase-4/reduced-motion-1440.png", fullPage: true });
+  await page.screenshot({ path: "screenshots/redesign/reduced-motion-1440.png", fullPage: true });
 });

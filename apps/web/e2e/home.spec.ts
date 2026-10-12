@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { sources } from "../content/sources";
 
 async function open(page: Page, width: number, height = 900) {
   await page.setViewportSize({ width, height });
@@ -22,22 +23,27 @@ test("home logs no console errors", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("every footnote resolves to a source with an external link", async ({ page }) => {
+test("every footnote opens its cited source, numbered in source order", async ({ page }) => {
   await open(page, 1280);
-  const refs = await page.locator("sup a[href^='#source-']").evaluateAll((links) =>
-    links.map((link) => link.getAttribute("href")),
+  const refs = await page.locator("sup a").evaluateAll((links) =>
+    links.map((link) => ({ n: link.textContent?.trim(), href: link.getAttribute("href"), target: link.getAttribute("target"), rel: link.getAttribute("rel") })),
   );
   expect(refs.length).toBeGreaterThan(0);
-  for (const href of refs) {
-    const target = page.locator(`${href} a[href^='https://']`);
-    await expect(target, `${href}`).toHaveCount(1);
+  for (const ref of refs) {
+    const index = sources.findIndex((source) => source.url === ref.href);
+    expect(index, `footnote ${ref.n} → ${ref.href}`).toBeGreaterThan(-1);
+    expect(ref.n).toBe(String(index + 1));
+    expect(ref.target).toBe("_blank");
+    expect(ref.rel).toContain("noopener");
   }
+  // Every source is cited somewhere on the page.
+  expect(new Set(refs.map((ref) => ref.href)).size).toBe(sources.length);
 });
 
 test("the H2 outline tells the story in order", async ({ page }) => {
   await open(page, 1280);
   const h2s = await page.locator("main h2").allTextContents();
-  expect(h2s.length).toBeGreaterThanOrEqual(11);
+  expect(h2s.length).toBeGreaterThanOrEqual(8);
 });
 
 for (const width of [390, 768, 1024, 1280, 1440, 1920]) {
@@ -65,7 +71,7 @@ test.describe("@screenshot home", () => {
   for (const width of [390, 1280, 1440]) {
     test(`full page at ${width}`, async ({ page }) => {
       await open(page, width);
-      await page.screenshot({ path: `screenshots/phase-3/home-${width}.png`, fullPage: true });
+      await page.screenshot({ path: `screenshots/redesign/home-${width}.png`, fullPage: true });
     });
   }
 });

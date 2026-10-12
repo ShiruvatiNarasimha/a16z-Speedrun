@@ -16,5 +16,5 @@ test("@screenshot scroll-through video", async ({ page }) => {
   await page.waitForTimeout(800);
   const video = page.video();
   await page.close();
-  await video?.saveAs("screenshots/phase-4/scroll-through.webm");
+  await video?.saveAs("screenshots/redesign/scroll-through.webm");
 });

@@ -25,7 +25,7 @@ export function AccordionTrigger({ headingLevel = "h3", className, children, ...
       <Heading className="flex">
         <AccordionPrimitive.Trigger
           className={cn(
-            "group type-h3 flex flex-1 items-start justify-between gap-6 rounded-control py-6 text-left text-fg",
+            "group flex flex-1 items-start justify-between gap-6 rounded-control py-5 text-left font-sans text-[17px] leading-6 font-medium text-fg",
             "disabled:pointer-events-none disabled:opacity-50",
             className,
           )}
@@ -36,7 +36,7 @@ export function AccordionTrigger({ headingLevel = "h3", className, children, ...
             aria-hidden
             strokeWidth={1.5}
             className={cn(
-              "mt-[0.15em] size-6 shrink-0 text-fg-secondary transition-transform duration-250 ease-out",
+              "mt-0.5 size-5 shrink-0 text-fg-muted transition-transform duration-250 ease-out",
               "group-hover:text-fg group-data-[state=open]:rotate-180",
             )}
           />
@@ -55,7 +55,7 @@ export function AccordionContent({ className, children, ...props }: ComponentPro
       )}
       {...props}
     >
-      <div className={cn("type-body max-w-[62ch] pb-6 text-fg-secondary", className)}>{children}</div>
+      <div className={cn("type-body max-w-[62ch] pr-10 pb-6 text-fg-secondary", className)}>{children}</div>
     </AccordionPrimitive.Content>
   );
 }

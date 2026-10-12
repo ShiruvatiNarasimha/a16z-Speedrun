@@ -44,12 +44,6 @@ export const sources: readonly Source[] = [
     url: "https://www.mintlify.com/data",
   },
   {
-    id: "cloudflare-signed-agents",
-    publisher: "Cloudflare",
-    title: "Signed agents",
-    url: "https://blog.cloudflare.com/signed-agents/",
-  },
-  {
     id: "microsoft-ax",
     publisher: "Microsoft",
     title: "What is agent experience (AX)?",
@@ -61,11 +55,17 @@ export const sources: readonly Source[] = [
     title: "AXIS, an open framework for scoring agent experience",
     url: "https://github.com/netlify/axis",
   },
+  {
+    id: "cloudflare-signed-agents",
+    publisher: "Cloudflare",
+    title: "Signed agents",
+    url: "https://blog.cloudflare.com/signed-agents/",
+  },
 ];
 
 export function getSource(id: SourceId) {
   const index = sources.findIndex((source) => source.id === id);
   const source = sources[index];
   if (!source) throw new Error(`Unknown source: ${id}`);
-  return { ...source, n: index + 1, anchor: `source-${id}` };
+  return { ...source, n: index + 1 };
 }

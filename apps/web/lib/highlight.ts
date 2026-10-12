@@ -7,7 +7,8 @@ export type CodeLang = "ts" | "python";
 
 const THEME = "ledgerline-ink";
 
-// Every token color passes 4.5:1 on ink.
+// Every token color passes 4.5:1 on ink. Monochrome on purpose: red means failure on this
+// page, so strings and numbers never wear it.
 const theme: ThemeRegistration = {
   name: THEME,
   type: "dark",
@@ -17,13 +18,13 @@ const theme: ThemeRegistration = {
   },
   settings: [
     { settings: { foreground: color.paper, background: color.ink } },
-    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: color.dataGrey, fontStyle: "italic" } },
+    { scope: ["comment", "punctuation.definition.comment"], settings: { foreground: color.mist, fontStyle: "italic" } },
     {
       scope: ["keyword", "storage", "storage.type", "storage.modifier", "keyword.control", "keyword.operator.new"],
       settings: { foreground: color.mist },
     },
-    { scope: ["string", "string.quoted", "string.template", "punctuation.definition.string"], settings: { foreground: color.signalOnInk } },
-    { scope: ["constant.numeric", "constant.language"], settings: { foreground: color.signalOnInk } },
+    { scope: ["string", "string.quoted", "string.template", "punctuation.definition.string"], settings: { foreground: color.dataGrey } },
+    { scope: ["constant.numeric", "constant.language"], settings: { foreground: color.paper } },
     { scope: ["punctuation", "meta.brace", "keyword.operator"], settings: { foreground: color.mist } },
   ],
 };

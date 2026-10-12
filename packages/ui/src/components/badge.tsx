@@ -3,12 +3,13 @@ import type { ComponentProps } from "react";
 import { cn } from "../lib/cn";
 
 export const badgeVariants = cva(
-  "inline-flex h-6 items-center gap-1.5 rounded-full border px-2.5 font-mono text-xs leading-none whitespace-nowrap tabular-nums",
+  "inline-flex h-5 items-center gap-1.5 rounded-[5px] border px-1.5 font-mono text-[11px] leading-none whitespace-nowrap tabular-nums",
   {
     variants: {
       tone: {
-        neutral: "border-hairline-strong text-fg-secondary",
-        signal: "border-signal text-accent",
+        neutral: "border-hairline bg-sunken text-fg-secondary",
+        // Red ink: errors and failures only.
+        signal: "border-mark/30 bg-mark/8 text-accent",
       },
     },
     defaultVariants: {

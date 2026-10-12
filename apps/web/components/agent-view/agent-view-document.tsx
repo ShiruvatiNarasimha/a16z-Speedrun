@@ -18,7 +18,7 @@ export function AgentViewDocument() {
 
   return (
     // Pulled up under the transparent nav, like the hero, so the nav always sits on ink.
-    <main id="main" tabIndex={-1} data-surface="ink" className="-mt-16 min-h-screen bg-surface pt-16 text-fg-body outline-none">
+    <main id="main" tabIndex={-1} data-surface="ink" className="-mt-14 min-h-screen bg-surface pt-14 text-fg-body outline-none">
       <Container className="flex flex-col gap-10 pt-14 pb-24 lg:pt-20">
         <header className="flex max-w-[62ch] flex-col gap-4">
           <p className="type-body-l text-fg">{agentView.header}</p>
@@ -43,12 +43,12 @@ export function AgentViewDocument() {
                     data-md-section={section}
                     className="grid grid-cols-[3ch_minmax(0,1fr)] gap-x-3 px-4 sm:grid-cols-[4.5ch_minmax(0,1fr)] sm:gap-x-4 sm:px-5"
                   >
-                    <span aria-hidden className="text-right text-fg-muted/70 select-none">
+                    <span aria-hidden className="text-right text-fg-muted select-none">
                       {i + 1}
                     </span>
                     <span
                       className={cn(
-                        "break-words whitespace-pre-wrap",
+                        "wrap-break-word whitespace-pre-wrap",
                         /^#{1,4} /.test(line) ? "font-medium text-fg" : "text-fg-secondary",
                       )}
                     >
