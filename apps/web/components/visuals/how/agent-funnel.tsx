@@ -7,9 +7,9 @@ import { useState } from "react";
 import { landing } from "@/content/landing";
 import { dur, ease } from "@/lib/motion";
 import { AnimatedNumber } from "../../motion/animated-number";
+import { FigureCaption } from "../figure-caption";
 
 const { visual } = landing.how.chapters.revenue;
-const { common } = landing;
 const agents = Object.keys(visual.series);
 const options = agents.map((agent) => ({ value: agent, label: agent }));
 const highlightIndex = visual.steps.indexOf(visual.highlight);
@@ -82,7 +82,7 @@ export function AgentFunnel() {
           </span>
         </div>
       </div>
-      <figcaption className="type-label text-fg-muted">{common.illustrative}</figcaption>
+      <FigureCaption demoHref={visual.demoHref} />
     </figure>
   );
 }

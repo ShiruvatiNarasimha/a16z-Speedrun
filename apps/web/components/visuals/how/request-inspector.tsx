@@ -2,9 +2,9 @@ import { Badge } from "@ledgerline/ui/badge";
 import { cn } from "@ledgerline/ui/lib/cn";
 import { Check } from "lucide-react";
 import { landing } from "@/content/landing";
+import { FigureCaption } from "../figure-caption";
 
 const { visual } = landing.how.chapters.identify;
-const { common } = landing;
 
 /** Evidence on the left, the verdict on the right: how one request gets its agent label. */
 export function RequestInspector() {
@@ -58,7 +58,7 @@ export function RequestInspector() {
           </div>
         </div>
       </div>
-      <figcaption className="type-label text-fg-muted">{common.illustrative}</figcaption>
+      <FigureCaption demoHref={visual.demoHref} />
     </figure>
   );
 }

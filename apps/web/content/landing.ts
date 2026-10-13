@@ -75,6 +75,7 @@ export const landing = {
   common: {
     brand,
     illustrative: "Illustrative data",
+    openInDemo: "Open in the demo",
     fictional: "Fictional vendors",
     copyCode: "Copy code",
     copied: "Copied",
@@ -119,6 +120,11 @@ export const landing = {
         href: "/#get-report",
         note: "Request a report for your product.",
       },
+      {
+        label: "Product demo",
+        href: "/demo",
+        note: "A clickable Opusgen workspace for a fictional email API, with illustrative data.",
+      },
     ],
     optionalTitle: "Optional",
     optional: [
@@ -155,6 +161,7 @@ export const landing = {
     label: "Main",
     links: [
       { label: "How it works", href: "#how" },
+      { label: "Demo", href: "/demo" },
       { label: "Agent Report", href: "#report" },
       { label: "Install", href: "#install" },
       { label: "Pricing", href: "#pricing" },
@@ -187,7 +194,7 @@ export const landing = {
     ],
     sub: "Opusgen tracks the coding agents that read your docs, sign up and call your API. See where they fail and what it costs you, then prove each fix in a sandbox before you ship.",
     primaryCta: { label: "Get your free Agent Report", href: "#get-report" },
-    secondaryCta: { label: "How it works", href: "#how" },
+    secondaryCta: { label: "Explore the demo", href: "/demo" },
     microcopy: "Free for developer tools. The report needs no integration.",
 
     // The product window. Postbox is a fictional email API.
@@ -196,6 +203,20 @@ export const landing = {
         "Illustrative Opusgen dashboard for a fictional email API called Postbox: agent and human requests over 30 days, key metrics, the top failure and a live feed of agent requests.",
       workspace: "Postbox",
       path: ["Agents", "Overview"],
+      // The window is the demo's first page; its sidebar opens the matching demo pages.
+      demo: {
+        label: "Open the demo",
+        href: "/demo",
+        pages: {
+          Overview: "/demo",
+          "Live stream": "/demo/live",
+          Funnel: "/demo/funnel",
+          Accounts: "/demo/accounts",
+          "Lab runs": "/demo/lab",
+          Failures: "/demo/failures",
+          Fixes: "/demo/fixes",
+        } as Record<string, string>,
+      },
       range: "Last 30 days",
       sidebar: {
         primary: ["Overview", "Live stream", "Funnel", "Accounts"],
@@ -468,6 +489,7 @@ export const landing = {
 
   problem: {
     id: "problem",
+    demo: { label: "Replay this session in the demo", href: "/demo/lab/412?agent=cursor&task=send" },
     title: "Your dashboard logged a signup. The agent installed a competitor.",
     body: "Agents don't click, scroll or file tickets. They read your docs as text, call your API, hit an error and switch vendors in a few minutes. Click-based analytics records one healthy signup and nothing else.",
     dashboard: {
@@ -638,6 +660,7 @@ export const landing = {
         visual: {
           ariaLabel:
             "Illustrative request inspector: four signals identify a request as claude-code with 0.94 confidence.",
+          demoHref: "/demo/live?status=403",
           request: {
             method: "POST",
             path: "/v1/api-keys",
@@ -671,6 +694,7 @@ export const landing = {
         visual: {
           ariaLabel:
             "Illustrative agent funnel from docs read to paid, filterable by agent.",
+          demoHref: "/demo/funnel",
           title: "Agent funnel",
           subtitle: "Agent-started accounts · last 30 days",
           filterLabel: "Filter by agent",
@@ -715,6 +739,7 @@ export const landing = {
           ariaLabel:
             "Illustrative lab run: five agents by eight tasks. The send task fails for four of five agents. Failures group into three causes; the largest is 403 on first send at 38%.",
           title: "Nightly lab run",
+          demoHref: "/demo/lab/412",
           run: "Run 412 · 40 tasks · 5 agents",
           agents: [
             "claude-code",
@@ -771,6 +796,7 @@ export const landing = {
         visual: {
           ariaLabel:
             "Illustrative pull request that rewrites a 403 error message. A lab rerun on the preview lifts success from 72% to 90%.",
+          demoHref: "/demo/fixes/214",
           pr: {
             repo: "postbox/api",
             number: "#214",
@@ -1153,6 +1179,7 @@ app.add_middleware(OpusgenMiddleware, key=os.environ["OPUSGEN_KEY"])`,
         title: "Product",
         links: [
           { label: "How it works", href: "#how" },
+          { label: "Demo", href: "/demo" },
           { label: "Agent Report", href: "#report" },
           { label: "Install", href: "#install" },
           { label: "Pricing", href: "#pricing" },

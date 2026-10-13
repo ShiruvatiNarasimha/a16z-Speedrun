@@ -2,6 +2,7 @@ import { BrandMark } from "@ledgerline/ui/brand-mark";
 import { cn } from "@ledgerline/ui/lib/cn";
 import {
   Activity,
+  ArrowUpRight,
   Building2,
   CalendarDays,
   ChevronDown,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { landing } from "@/content/landing";
 import { HydrateOnVisible } from "../../hydrate-on-visible";
 import { TrafficChart } from "./traffic-chart";
@@ -37,20 +39,24 @@ const ICONS: Record<string, LucideIcon> = {
   Fixes: GitPullRequest,
 };
 
+/** Each item opens the same page in the demo workspace. */
 function SidebarItem({ label }: { label: string }) {
   const Icon = ICONS[label] ?? Gauge;
   const active = label === app.sidebar.active;
   const count = app.sidebar.counts[label];
   return (
-    <li
-      className={cn(
-        "flex h-8 items-center gap-2.5 rounded-[6px] px-2 text-[13px]",
-        active ? "bg-sunken font-medium text-fg" : "text-fg-secondary",
-      )}
-    >
-      <Icon aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
-      <span className="flex-1">{label}</span>
-      {count ? <span className="font-mono text-[11px] text-fg-muted tabular-nums">{count}</span> : null}
+    <li>
+      <Link
+        href={app.demo.pages[label] ?? app.demo.href}
+        className={cn(
+          "flex h-8 items-center gap-2.5 rounded-[6px] px-2 text-[13px] transition-colors duration-(--dur-micro)",
+          active ? "bg-sunken font-medium text-fg" : "text-fg-secondary hover:bg-fg/[0.04] hover:text-fg",
+        )}
+      >
+        <Icon aria-hidden strokeWidth={1.5} className="size-4 shrink-0" />
+        <span className="flex-1">{label}</span>
+        {count ? <span className="font-mono text-[11px] text-fg-muted tabular-nums">{count}</span> : null}
+      </Link>
     </li>
   );
 }
@@ -106,6 +112,13 @@ function TopBar() {
           {app.range}
           <ChevronDown aria-hidden strokeWidth={1.5} className="size-3.5" />
         </span>
+        <Link
+          href={app.demo.href}
+          className="hidden h-7 items-center gap-1 rounded-[6px] bg-fg px-2.5 text-[12px] font-medium whitespace-nowrap text-surface transition-colors duration-(--dur-micro) hover:bg-[color-mix(in_oklab,var(--fg),var(--surface)_16%)] lg:flex"
+        >
+          {app.demo.label}
+          <ArrowUpRight aria-hidden strokeWidth={1.5} className="size-3.5" />
+        </Link>
       </div>
     </div>
   );

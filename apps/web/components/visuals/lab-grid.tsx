@@ -5,9 +5,9 @@ import { X } from "lucide-react";
 import { landing } from "@/content/landing";
 import { storyVars } from "@/lib/motion";
 import { useStoryState } from "@/lib/use-story-state";
+import { FigureCaption } from "./figure-caption";
 
 const { visual } = landing.how.chapters.lab;
-const { common } = landing;
 const { agents, tasks, results } = visual;
 const topShare = Math.max(...visual.clusters.map((cluster) => cluster.pct));
 
@@ -113,7 +113,7 @@ export function LabRun() {
           <Clusters />
         </div>
       </div>
-      <figcaption className="type-label text-fg-muted">{common.illustrative}</figcaption>
+      <FigureCaption demoHref={visual.demoHref} />
     </figure>
   );
 }

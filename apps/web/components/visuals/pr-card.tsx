@@ -5,9 +5,9 @@ import { landing } from "@/content/landing";
 import { storyVars } from "@/lib/motion";
 import { useStoryState } from "@/lib/use-story-state";
 import { AnimatedNumber } from "../motion/animated-number";
+import { FigureCaption } from "./figure-caption";
 
 const { visual } = landing.how.chapters.fix;
-const { common } = landing;
 const { pr } = visual;
 const LIFT_DELAY = 0.5;
 
@@ -83,7 +83,7 @@ export function FixPullRequest() {
           </div>
         </div>
       </div>
-      <figcaption className="type-label text-fg-muted">{common.illustrative}</figcaption>
+      <FigureCaption demoHref={visual.demoHref} />
     </figure>
   );
 }

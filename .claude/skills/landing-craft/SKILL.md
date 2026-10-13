@@ -108,3 +108,14 @@ Before shipping a section, reject it if it has any of these:
    - Is red used only for problems and the single highlight?
    - Would this pass next to Linear, Stripe or Vercel without looking like a template?
 3. Fix what you find before moving to the next section. Then run `pnpm typecheck`, `pnpm lint` and the e2e suite.
+
+## 10. The demo workspace (`/demo`)
+
+The landing page leads into a working, frontend-only Opusgen workspace for Postbox: overview, live stream, funnel, accounts, lab runs, failures, fixes, benchmark and sources. The hero window's sidebar, the "Explore the demo" CTA, the nav, and each How-it-works figure link into the matching demo page. Every rule above applies, with these additions:
+
+- **One dataset, extended.** `lib/demo/model.ts` holds the tables that extend the landing ledger (stuck accounts by agent and cause, paid plans, sessions by agent) and throws in development if they stop adding up to `content/landing.ts`. The 1,860 accounts (`lib/demo/accounts.ts`), run 412's trial matrix (`lib/demo/lab.ts`) and fix lifts (`lib/demo/fixes.ts`) are derived from it. Change a number there, never in a component.
+- **Stories are authored.** `content/demo/backlog.ts` is the live stream's first three minutes and contains the hero stream's twelve rows at the same times; `content/demo/accounts.ts` holds the hand-written accounts (receipt-mailer is the problem section's cursor session). Keep them in sync with the landing page.
+- **Copy** lives in `content/demo/copy*.ts`. Product strings follow §4; the demo banner states plainly that Postbox and every number are illustrative. Postbox has no hostname: use paths.
+- **The loop is the product.** 403 in the live stream → cluster (cause, cost) → fix #214 (diff, lab proof) → merge → agents recover in the stream → a lab run shows 90%. `e2e/demo.spec.ts` walks it; keep it green.
+- **State** (merges, drafted fixes, started runs, guide progress) lives in `lib/demo/store.tsx` for the browser session; the live feed (`lib/demo/live.ts`) is a per-tab external store. Server render and hydration always see the snapshot.
+- **Dev server quirk:** Turbopack has served a stale `content/demo/copy.ts` to newly compiled pages after edits (`Cannot read properties of undefined` on a new key). Restart `next dev` when that happens; new copy for a new page can go in its own file.

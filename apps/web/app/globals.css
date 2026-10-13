@@ -232,6 +232,13 @@
   }
 }
 
+/* Demo app charts wipe their lines in once per metric; the axes and labels stay put. */
+@media (prefers-reduced-motion: no-preference) {
+  .demo-chart-lines {
+    animation: chart-wipe 700ms var(--ease-out) both;
+  }
+}
+
 @keyframes chart-wipe {
   from {
     clip-path: inset(0 100% 0 0);
